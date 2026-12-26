@@ -1,0 +1,18 @@
+{
+  "name": "elbow_hyperextension",
+  "description": "Severe backward bending of the elbow beyond anatomical hard limit.",
+  "ruleset": "human_standard",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "elbow_hyperextension",
+    "units": "deg",
+    "joints": {
+      "right_elbow": { "flexion": -35.0 }
+    }
+  },
+  "expected": {
+    "status": "fail",
+    "passed": false,
+    "expected_rule_ids": ["hard_limit:right_elbow.flexion"]
+  }
+}

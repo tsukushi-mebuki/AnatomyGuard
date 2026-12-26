@@ -1,0 +1,20 @@
+schema_version: "0.1.0"
+id: "anime_stylized_upper_limb"
+name: "Anime Stylized Upper Limb Profile"
+description: >
+  Example custom ruleset showing how to fork `human_standard` using `extends`
+  and `overrides` to relax limits for stylized anime/VTuber proportions.
+units: "deg"
+
+extends: "../spec/rules/human_standard.yaml"
+
+overrides:
+  joints:
+    elbow:
+      axes:
+        flexion:
+          hard_min: -20.0
+          comfort_min: -5.0
+  constraints:
+    scapulohumeral_rhythm_abduction:
+      enabled: false

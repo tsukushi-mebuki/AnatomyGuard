@@ -1,0 +1,19 @@
+{
+  "name": "detached_shoulder_rhythm",
+  "description": "High arm abduction (145 deg) without scapular upward rotation breaks scapulohumeral rhythm.",
+  "ruleset": "human_standard",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "detached_shoulder_rhythm",
+    "units": "deg",
+    "joints": {
+      "right_scapula": { "upward_rotation": 0.0 },
+      "right_shoulder": { "abduction": 145.0, "axial_rotation": 30.0 }
+    }
+  },
+  "expected": {
+    "status": "fail",
+    "passed": false,
+    "expected_rule_ids": ["scapulohumeral_rhythm_abduction"]
+  }
+}

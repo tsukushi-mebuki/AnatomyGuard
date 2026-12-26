@@ -1,0 +1,95 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "anatomy-guard"
+version = "0.1.0"
+description = "Tool-agnostic anatomical ROM specification and pure-logic pose validation engine for AI, rigging, and 2D/3D avatars."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+authors = [
+  { name = "AnatomyGuard Contributors" }
+]
+keywords = [
+  "anatomy",
+  "pose-validation",
+  "rigging",
+  "live2d",
+  "blender",
+  "comfyui",
+  "generative-ai",
+  "biomechanics",
+  "guardrails"
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Multimedia :: Graphics :: 3D Modeling",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "pydantic>=2.0,<3.0",
+  "PyYAML>=6.0,<7.0",
+  "jsonschema>=4.20,<5.0",
+]
+
+[project.optional-dependencies]
+mcp = [
+  "mcp>=1.2,<2.0",
+]
+dev = [
+  "mcp>=1.2,<2.0",
+  "pytest>=8.0",
+  "ruff>=0.6",
+  "mypy>=1.10",
+  "types-PyYAML>=6.0",
+  "types-jsonschema>=4.20",
+]
+
+[project.scripts]
+anatomy-guard = "anatomy_guard.cli:main"
+anatomy-guard-mcp = "anatomy_guard.adapters.mcp_server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/anatomy_guard"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"spec" = "anatomy_guard/_spec"
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/src",
+  "/spec",
+  "/tests",
+  "/docs",
+  "/examples",
+  "/README.md",
+  "/README.ja.md",
+  "/LICENSE",
+  "/CHANGELOG.md",
+  "/CONTRIBUTING.md",
+  "/pyproject.toml",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/python"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+mypy_path = "src"

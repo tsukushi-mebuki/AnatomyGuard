@@ -1,0 +1,271 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anatomy-guard.dev/schemas/ruleset/v0.1.0/ruleset.schema.json",
+  "title": "AnatomyGuard RuleSet",
+  "description": "Language-agnostic declarative schema for anatomical joint limits and multi-joint kinematic constraints.",
+  "type": "object",
+  "required": ["schema_version", "id"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$",
+      "description": "Semantic version of the AnatomyGuard ruleset specification."
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$",
+      "description": "Unique identifier for this ruleset or module."
+    },
+    "name": {
+      "type": "string",
+      "description": "Human-readable name of the ruleset."
+    },
+    "description": {
+      "type": "string",
+      "description": "Purpose and anatomical scope of this ruleset."
+    },
+    "units": {
+      "type": "string",
+      "enum": ["deg"],
+      "default": "deg",
+      "description": "Angle unit used across all numeric thresholds."
+    },
+    "extends": {
+      "type": "string",
+      "description": "Relative path to a parent ruleset YAML to inherit from."
+    },
+    "includes": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Relative paths to modular rule files (e.g., modules/upper_limb.yaml) merged in order."
+    },
+    "joints": {
+      "type": "object",
+      "description": "Anatomical joint definitions and single-axis hard/comfort limits.",
+      "additionalProperties": { "$ref": "#/$defs/jointDefinition" }
+    },
+    "constraints": {
+      "type": "array",
+      "description": "Multi-axis and multi-joint dynamic constraints.",
+      "items": { "$ref": "#/$defs/constraint" }
+    },
+    "overrides": {
+      "type": "object",
+      "description": "Targeted overrides applied after extends/includes are resolved.",
+      "additionalProperties": false,
+      "properties": {
+        "joints": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/jointOverride" }
+        },
+        "constraints": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "jointAxisRef": {
+      "type": "object",
+      "required": ["joint", "axis"],
+      "additionalProperties": false,
+      "properties": {
+        "joint": { "type": "string", "minLength": 1 },
+        "axis": { "type": "string", "minLength": 1 }
+      }
+    },
+    "axisLimit": {
+      "type": "object",
+      "required": ["hard_min", "hard_max"],
+      "additionalProperties": false,
+      "properties": {
+        "positive": { "type": "string" },
+        "negative": { "type": "string" },
+        "hard_min": { "type": "number" },
+        "hard_max": { "type": "number" },
+        "comfort_min": { "type": "number" },
+        "comfort_max": { "type": "number" },
+        "locked": { "type": "boolean", "default": false },
+        "description": { "type": "string" }
+      }
+    },
+    "jointDefinition": {
+      "type": "object",
+      "required": ["axes"],
+      "additionalProperties": false,
+      "properties": {
+        "bilateral": {
+          "type": "boolean",
+          "default": true,
+          "description": "When true, expands to left_<joint> and right_<joint>."
+        },
+        "parent": {
+          "type": ["string", "null"],
+          "default": null
+        },
+        "dof": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "description": { "type": "string" },
+        "axes": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "$ref": "#/$defs/axisLimit" }
+        }
+      }
+    },
+    "jointOverride": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "axes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "hard_min": { "type": "number" },
+              "hard_max": { "type": "number" },
+              "comfort_min": { "type": "number" },
+              "comfort_max": { "type": "number" },
+              "locked": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "breakpoint": {
+      "type": "object",
+      "required": ["driver_value", "min", "max"],
+      "additionalProperties": false,
+      "properties": {
+        "driver_value": { "type": "number" },
+        "min": { "type": "number" },
+        "max": { "type": "number" }
+      }
+    },
+    "rangeCondition": {
+      "type": "object",
+      "required": ["joint", "axis"],
+      "additionalProperties": false,
+      "properties": {
+        "joint": { "type": "string", "minLength": 1 },
+        "axis": { "type": "string", "minLength": 1 },
+        "min": { "type": "number" },
+        "max": { "type": "number" }
+      }
+    },
+    "weightedTerm": {
+      "type": "object",
+      "required": ["joint", "axis", "weight"],
+      "additionalProperties": false,
+      "properties": {
+        "joint": { "type": "string", "minLength": 1 },
+        "axis": { "type": "string", "minLength": 1 },
+        "weight": { "type": "number" }
+      }
+    },
+    "constraint": {
+      "type": "object",
+      "required": ["id", "type"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]*$"
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Evaluator type identifier (built-ins: conditional_limit, kinematic_coupling; custom types allowed)."
+        },
+        "enabled": { "type": "boolean", "default": true },
+        "bilateral": { "type": "boolean", "default": true },
+        "severity": {
+          "type": "string",
+          "enum": ["error", "warning"],
+          "default": "error"
+        },
+        "description": { "type": "string" },
+        "rationale": {
+          "type": "string",
+          "description": "Anatomical explanation returned to users and LLM agents for self-correction."
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "conditional_limit" } } },
+          "then": {
+            "required": ["driver", "target", "breakpoints"],
+            "properties": {
+              "driver": { "$ref": "#/$defs/jointAxisRef" },
+              "target": { "$ref": "#/$defs/jointAxisRef" },
+              "when_driver_range": {
+                "type": "array",
+                "items": { "type": "number" },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "breakpoints": {
+                "type": "array",
+                "minItems": 2,
+                "items": { "$ref": "#/$defs/breakpoint" }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "kinematic_coupling" } } },
+          "then": {
+            "required": ["mode"],
+            "properties": {
+              "mode": { "type": "string", "enum": ["ratio", "weighted_sum"] }
+            },
+            "allOf": [
+              {
+                "if": { "properties": { "mode": { "const": "ratio" } } },
+                "then": {
+                  "required": ["driver", "follower", "ratio", "tolerance"],
+                  "properties": {
+                    "driver": { "$ref": "#/$defs/jointAxisRef" },
+                    "follower": { "$ref": "#/$defs/jointAxisRef" },
+                    "active_above": { "type": "number" },
+                    "offset": { "type": "number", "default": 0.0 },
+                    "ratio": { "type": "number" },
+                    "tolerance": { "type": "number", "minimum": 0 }
+                  }
+                }
+              },
+              {
+                "if": { "properties": { "mode": { "const": "weighted_sum" } } },
+                "then": {
+                  "required": ["terms", "min", "max"],
+                  "properties": {
+                    "terms": {
+                      "type": "array",
+                      "minItems": 2,
+                      "items": { "$ref": "#/$defs/weightedTerm" }
+                    },
+                    "conditions": {
+                      "type": "array",
+                      "items": { "$ref": "#/$defs/rangeCondition" }
+                    },
+                    "min": { "type": "number" },
+                    "max": { "type": "number" },
+                    "clamp_target": { "$ref": "#/$defs/jointAxisRef" }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "typing_desk_pose",
+  "description": "Bilateral seated typing posture with pronated forearms and bent elbows.",
+  "ruleset": "human_standard",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "typing_desk_pose",
+    "units": "deg",
+    "joints": {
+      "left_scapula": { "protraction": 10.0, "upward_rotation": 5.0 },
+      "left_shoulder": { "flexion": 35.0, "abduction": 15.0, "axial_rotation": -20.0 },
+      "left_elbow": { "flexion": 90.0 },
+      "left_forearm": { "pronation": 75.0 },
+      "left_wrist": { "flexion": -10.0, "radial_deviation": -10.0 },
+      "right_scapula": { "protraction": 10.0, "upward_rotation": 5.0 },
+      "right_shoulder": { "flexion": 35.0, "abduction": 15.0, "axial_rotation": -20.0 },
+      "right_elbow": { "flexion": 90.0 },
+      "right_forearm": { "pronation": 75.0 },
+      "right_wrist": { "flexion": -10.0, "radial_deviation": -10.0 }
+    }
+  },
+  "expected": {
+    "status": "pass",
+    "passed": true,
+    "expected_rule_ids": []
+  }
+}

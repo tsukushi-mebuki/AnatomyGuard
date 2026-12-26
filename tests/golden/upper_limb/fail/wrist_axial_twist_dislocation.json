@@ -1,0 +1,18 @@
+{
+  "name": "wrist_axial_twist_dislocation",
+  "description": "Independent axial twisting of the wrist instead of forearm pronation/supination.",
+  "ruleset": "human_standard",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "wrist_axial_twist_dislocation",
+    "units": "deg",
+    "joints": {
+      "right_wrist": { "flexion": 0.0, "axial_rotation": 75.0 }
+    }
+  },
+  "expected": {
+    "status": "fail",
+    "passed": false,
+    "expected_rule_ids": ["hard_limit:right_wrist.axial_rotation"]
+  }
+}

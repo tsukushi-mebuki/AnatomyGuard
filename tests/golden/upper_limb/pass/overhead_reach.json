@@ -1,0 +1,22 @@
+{
+  "name": "overhead_reach",
+  "description": "Natural overhead arm reach with proper scapular upward rotation and external rotation clearance.",
+  "ruleset": "human_standard",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "overhead_reach",
+    "units": "deg",
+    "joints": {
+      "left_scapula": { "elevation": 20.0, "upward_rotation": 50.0 },
+      "left_shoulder": { "flexion": 150.0, "abduction": 160.0, "axial_rotation": 40.0 },
+      "left_elbow": { "flexion": 15.0 },
+      "left_forearm": { "pronation": -10.0 },
+      "left_wrist": { "flexion": 0.0, "radial_deviation": 0.0 }
+    }
+  },
+  "expected": {
+    "status": "pass",
+    "passed": true,
+    "expected_rule_ids": []
+  }
+}

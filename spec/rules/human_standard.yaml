@@ -1,0 +1,11 @@
+schema_version: "0.1.0"
+id: "human_standard"
+name: "Human Standard Anatomical RuleSet"
+description: >
+  Default AnatomyGuard ruleset aggregating modular anatomical definitions.
+  Extend this file with `extends` and `overrides` to customize tolerances for
+  stylized anime characters, chibi proportions, or custom rigs.
+units: "deg"
+
+includes:
+  - "modules/upper_limb.yaml"

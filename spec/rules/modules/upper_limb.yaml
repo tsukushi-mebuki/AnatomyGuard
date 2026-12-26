@@ -1,0 +1,238 @@
+schema_version: "0.1.0"
+id: "upper_limb"
+name: "Human Upper Limb Anatomical Rules"
+description: >
+  Anatomical ROM and multi-joint kinematic constraints for the human upper limb
+  chain (scapula -> shoulder -> elbow -> forearm -> wrist).
+  Based on standard clinical goniometry (JOA / AAOS) adapted for AI pose
+  validation and rigging guardrails.
+units: "deg"
+
+joints:
+  scapula:
+    bilateral: true
+    parent: null
+    dof: 3
+    description: "Shoulder girdle (clavicle-scapula complex)."
+    axes:
+      elevation:
+        positive: "elevation"
+        negative: "depression"
+        hard_min: -10.0
+        hard_max: 45.0
+        comfort_min: -5.0
+        comfort_max: 30.0
+        description: "Shrugging (+) vs dropping (-) the shoulder girdle."
+      protraction:
+        positive: "protraction"
+        negative: "retraction"
+        hard_min: -20.0
+        hard_max: 30.0
+        comfort_min: -15.0
+        comfort_max: 25.0
+        description: "Reaching shoulder forward (+) vs pulling shoulder blades back (-)."
+      upward_rotation:
+        positive: "upward_rotation"
+        negative: "downward_rotation"
+        hard_min: -5.0
+        hard_max: 60.0
+        comfort_min: 0.0
+        comfort_max: 50.0
+        description: "Upward glenoid tilt (+) required during arm elevation."
+
+  shoulder:
+    bilateral: true
+    parent: "scapula"
+    dof: 3
+    description: "Glenohumeral joint (ball-and-socket, 3 DOF)."
+    axes:
+      flexion:
+        positive: "flexion"
+        negative: "extension"
+        hard_min: -60.0
+        hard_max: 180.0
+        comfort_min: -45.0
+        comfort_max: 165.0
+        description: "Raising arm forward (+) vs pulling arm backward (-)."
+      abduction:
+        positive: "abduction"
+        negative: "adduction"
+        hard_min: -45.0
+        hard_max: 180.0
+        comfort_min: -30.0
+        comfort_max: 165.0
+        description: "Raising arm sideways away from torso (+) vs across torso (-)."
+      axial_rotation:
+        positive: "external_rotation"
+        negative: "internal_rotation"
+        hard_min: -90.0
+        hard_max: 90.0
+        comfort_min: -70.0
+        comfort_max: 80.0
+        description: "Humeral external rotation (+) vs internal rotation (-)."
+
+  elbow:
+    bilateral: true
+    parent: "shoulder"
+    dof: 1
+    description: "Humeroulnar hinge joint (1 primary DOF)."
+    axes:
+      flexion:
+        positive: "flexion"
+        negative: "hyperextension"
+        hard_min: -10.0
+        hard_max: 145.0
+        comfort_min: 0.0
+        comfort_max: 135.0
+        description: "Bending elbow (+) vs hyperextension (-)."
+      varus_valgus:
+        positive: "valgus"
+        negative: "varus"
+        hard_min: -5.0
+        hard_max: 5.0
+        comfort_min: 0.0
+        comfort_max: 0.0
+        locked: true
+        description: "Lateral bending at the elbow is structurally blocked by bony congruence."
+      axial_rotation:
+        positive: "external_twist"
+        negative: "internal_twist"
+        hard_min: 0.0
+        hard_max: 0.0
+        locked: true
+        description: "Pure axial twist does not occur at the humeroulnar hinge; it belongs to forearm pronation/supination."
+
+  forearm:
+    bilateral: true
+    parent: "elbow"
+    dof: 1
+    description: "Radioulnar joint governing palm orientation (0 deg = neutral thumb-forward/up)."
+    axes:
+      pronation:
+        positive: "pronation"
+        negative: "supination"
+        hard_min: -90.0
+        hard_max: 90.0
+        comfort_min: -80.0
+        comfort_max: 80.0
+        description: "Turning palm inward/down (+) vs outward/up (-) from neutral mid-position."
+
+  wrist:
+    bilateral: true
+    parent: "forearm"
+    dof: 2
+    description: "Radiocarpal joint (2 DOF: flexion/extension and radial/ulnar deviation)."
+    axes:
+      flexion:
+        positive: "palmar_flexion"
+        negative: "dorsiflexion"
+        hard_min: -75.0
+        hard_max: 85.0
+        comfort_min: -65.0
+        comfort_max: 75.0
+        description: "Bending palm toward inner forearm (+) vs bending back of hand (-)."
+      radial_deviation:
+        positive: "radial_deviation"
+        negative: "ulnar_deviation"
+        hard_min: -45.0
+        hard_max: 25.0
+        comfort_min: -35.0
+        comfort_max: 20.0
+        description: "Tilting hand toward thumb side (+) vs pinky side (-)."
+      axial_rotation:
+        positive: "external_twist"
+        negative: "internal_twist"
+        hard_min: -5.0
+        hard_max: 5.0
+        comfort_min: 0.0
+        comfort_max: 0.0
+        locked: true
+        description: "The wrist itself has almost no independent axial twist; twisting the palm requires forearm pronation/supination."
+
+constraints:
+  - id: "scapulohumeral_rhythm_abduction"
+    type: "kinematic_coupling"
+    mode: "ratio"
+    bilateral: true
+    severity: "error"
+    driver:
+      joint: "shoulder"
+      axis: "abduction"
+    follower:
+      joint: "scapula"
+      axis: "upward_rotation"
+    active_above: 30.0
+    offset: 0.0
+    ratio: 0.3333
+    tolerance: 15.0
+    description: "Scapular upward rotation must accompany shoulder abduction above 30 deg (~1:3 of total arm elevation)."
+    rationale: >
+      By the scapulohumeral rhythm (2:1 glenohumeral-to-scapulothoracic ratio),
+      raising the arm sideways past 30 deg without scapular upward rotation causes
+      shoulder impingement and visually detached/dislocated shoulder geometry.
+
+  - id: "shoulder_impingement_internal_rotation"
+    type: "conditional_limit"
+    bilateral: true
+    severity: "error"
+    driver:
+      joint: "shoulder"
+      axis: "abduction"
+    target:
+      joint: "shoulder"
+      axis: "axial_rotation"
+    breakpoints:
+      - { driver_value: 0.0,   min: -90.0, max: 90.0 }
+      - { driver_value: 90.0,  min: -55.0, max: 90.0 }
+      - { driver_value: 135.0, min: -25.0, max: 90.0 }
+      - { driver_value: 180.0, min: -10.0, max: 85.0 }
+    description: "High shoulder abduction restricts internal rotation due to subacromial clearance."
+    rationale: >
+      As the humerus abducts past 90 deg, deep internal rotation drives the greater
+      tubercle against the acromion (subacromial impingement). External rotation
+      is required to clear the acromion during overhead elevation.
+
+  - id: "raised_elbow_palm_orientation_dislocation"
+    type: "kinematic_coupling"
+    mode: "weighted_sum"
+    bilateral: true
+    severity: "error"
+    conditions:
+      - { joint: "shoulder", axis: "abduction", min: 60.0, max: 140.0 }
+      - { joint: "elbow", axis: "flexion", min: 60.0, max: 130.0 }
+    terms:
+      - { joint: "shoulder", axis: "axial_rotation", weight: -1.0 }
+      - { joint: "forearm", axis: "pronation", weight: -1.0 }
+    min: -125.0
+    max: 115.0
+    clamp_target:
+      joint: "forearm"
+      axis: "pronation"
+    description: "Prevents impossible combined internal shoulder rotation and extreme forearm supination when the elbow is raised."
+    rationale: >
+      When the upper arm is abducted to shoulder height with the elbow bent (~90 deg),
+      combining deep shoulder internal rotation (hanging forearm downward) with extreme
+      forearm supination to force the palm fully forward exceeds physiological soft-tissue
+      and radioulnar limits, creating the classic 'dislocated palm' AI artifact.
+
+  - id: "wrist_flexion_restricts_deviation"
+    type: "conditional_limit"
+    bilateral: true
+    severity: "error"
+    driver:
+      joint: "wrist"
+      axis: "flexion"
+    target:
+      joint: "wrist"
+      axis: "radial_deviation"
+    breakpoints:
+      - { driver_value: -75.0, min: -15.0, max: 10.0 }
+      - { driver_value: -45.0, min: -30.0, max: 18.0 }
+      - { driver_value: 0.0,   min: -45.0, max: 25.0 }
+      - { driver_value: 45.0,  min: -30.0, max: 18.0 }
+      - { driver_value: 85.0,  min: -15.0, max: 10.0 }
+    description: "Extreme palmar flexion or dorsiflexion narrows wrist radial/ulnar deviation ROM."
+    rationale: >
+      Tension in the carpal ligaments and extrinsic finger tendons locks the carpal
+      row during extreme wrist flexion or extension, substantially reducing lateral
+      deviation capacity.

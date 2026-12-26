@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anatomy-guard.dev/schemas/pose/v0.1.0/pose.schema.json",
+  "title": "AnatomyGuard Pose Input",
+  "description": "Tool-agnostic joint angle representation using anatomical motion axes.",
+  "type": "object",
+  "required": ["schema_version", "joints"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$"
+    },
+    "pose_id": {
+      "type": "string",
+      "description": "Optional identifier for batch checks or dataset tracking."
+    },
+    "units": {
+      "type": "string",
+      "enum": ["deg"],
+      "default": "deg"
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Optional source metadata (e.g., generator name, rig type, frame index)."
+    },
+    "joints": {
+      "type": "object",
+      "description": "Map of joint name (e.g., right_shoulder) to axis angles.",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "number"
+        }
+      }
+    }
+  }
+}

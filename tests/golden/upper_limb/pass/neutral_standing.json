@@ -1,0 +1,22 @@
+{
+  "name": "neutral_standing",
+  "description": "Neutral anatomical reference pose with all upper-limb axes at 0 degrees.",
+  "ruleset": "human_standard",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "neutral_standing",
+    "units": "deg",
+    "joints": {
+      "right_scapula": { "elevation": 0.0, "protraction": 0.0, "upward_rotation": 0.0 },
+      "right_shoulder": { "flexion": 0.0, "abduction": 0.0, "axial_rotation": 0.0 },
+      "right_elbow": { "flexion": 0.0, "varus_valgus": 0.0, "axial_rotation": 0.0 },
+      "right_forearm": { "pronation": 0.0 },
+      "right_wrist": { "flexion": 0.0, "radial_deviation": 0.0, "axial_rotation": 0.0 }
+    }
+  },
+  "expected": {
+    "status": "pass",
+    "passed": true,
+    "expected_rule_ids": []
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "relaxed_wave",
+  "description": "Natural waving gesture with coordinated scapular upward rotation and external shoulder rotation.",
+  "ruleset": "human_standard",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "relaxed_wave",
+    "units": "deg",
+    "joints": {
+      "right_scapula": { "elevation": 10.0, "upward_rotation": 38.0 },
+      "right_shoulder": { "flexion": 20.0, "abduction": 110.0, "axial_rotation": 35.0 },
+      "right_elbow": { "flexion": 85.0 },
+      "right_forearm": { "pronation": 15.0 },
+      "right_wrist": { "flexion": -15.0, "radial_deviation": 5.0 }
+    }
+  },
+  "expected": {
+    "status": "pass",
+    "passed": true,
+    "expected_rule_ids": []
+  }
+}
