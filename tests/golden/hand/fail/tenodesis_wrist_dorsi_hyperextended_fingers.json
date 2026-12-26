@@ -1,0 +1,19 @@
+{
+  "name": "tenodesis_wrist_dorsi_hyperextended_fingers",
+  "description": "Hyperextending finger MCP (-25 deg) during deep wrist dorsiflexion (-70 deg) violates passive flexor tendon tenodesis tension.",
+  "ruleset": "human_standard",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "tenodesis_wrist_dorsi_hyperextended_fingers",
+    "units": "deg",
+    "joints": {
+      "left_wrist": { "flexion": -70.0, "radial_deviation": 10.0 },
+      "left_middle_mcp": { "flexion": -25.0 }
+    }
+  },
+  "expected": {
+    "status": "fail",
+    "passed": false,
+    "expected_rule_ids": ["tenodesis_wrist_middle_mcp"]
+  }
+}

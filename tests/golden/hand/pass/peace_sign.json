@@ -1,0 +1,33 @@
+{
+  "name": "peace_sign",
+  "description": "Victory/peace gesture with extended splayed index+middle fingers and flexed ring+little fingers.",
+  "ruleset": "human_standard",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "peace_sign",
+    "units": "deg",
+    "joints": {
+      "right_wrist": { "flexion": 0.0, "radial_deviation": 0.0 },
+      "right_thumb_cmc": { "palmar_abduction": 30.0, "opposition": 55.0 },
+      "right_thumb_mcp": { "flexion": 40.0 },
+      "right_thumb_ip": { "flexion": 30.0 },
+      "right_index_mcp": { "flexion": 0.0, "abduction": 20.0 },
+      "right_index_pip": { "flexion": 0.0 },
+      "right_index_dip": { "flexion": 0.0 },
+      "right_middle_mcp": { "flexion": 0.0, "abduction": -10.0 },
+      "right_middle_pip": { "flexion": 0.0 },
+      "right_middle_dip": { "flexion": 0.0 },
+      "right_ring_mcp": { "flexion": 85.0, "abduction": 0.0 },
+      "right_ring_pip": { "flexion": 90.0 },
+      "right_ring_dip": { "flexion": 60.0 },
+      "right_little_mcp": { "flexion": 85.0, "abduction": 0.0 },
+      "right_little_pip": { "flexion": 90.0 },
+      "right_little_dip": { "flexion": 60.0 }
+    }
+  },
+  "expected": {
+    "status": "pass",
+    "passed": true,
+    "expected_rule_ids": []
+  }
+}

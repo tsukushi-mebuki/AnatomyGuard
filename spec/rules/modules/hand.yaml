@@ -1,0 +1,738 @@
+schema_version: "0.1.0"
+id: "hand"
+name: "Human Hand & Finger Anatomical Rules (Clinical Reference Grade)"
+description: >
+  Anatomical ROM and multi-joint coupling constraints for the human thumb and
+  digits 2-5 (15 bilateral joints = 30 hand joints), incorporating JOA 2022
+  clinical ROM, Lin-Wu-Huang intrafinger DIP-PIP and MCP flexion-abduction
+  coupling, juncturae tendinum interfinger enslaving, and wrist-finger
+  multi-articular tenodesis constraints.
+units: "deg"
+
+references:
+  ISB-2005: "Wu et al. (2005), ISB recommendation on definitions of joint coordinate systems Part II: shoulder, elbow, wrist and hand, Journal of Biomechanics 38(5):981-992."
+  JOA-2022: "Japanese Orthopaedic Association & Japanese Association of Rehabilitation Medicine (2022), Range of Motion Measurement Standards (Revised April 2022)."
+  LWH-2000: "Lin, Wu, & Huang (2000), Modeling the Constraints of Human Hand Motion, IEEE Workshop on Human Motion (HUMO 2000)."
+  TENO: "Clinical hand biomechanics & OpenSim Upper-Extremity/Hand models: multi-articular extrinsic tendon tenodesis effect coupling wrist and finger ROM."
+
+joints:
+  # =========================================================================
+  # Thumb (Digit 1: CMC -> MCP -> IP)
+  # =========================================================================
+  thumb_cmc:
+    bilateral: true
+    parent: "wrist"
+    dof: 3
+    description: "First carpometacarpal saddle joint governing thumb abduction and opposition."
+    references: ["ISB-2005", "JOA-2022"]
+    axes:
+      palmar_abduction:
+        positive: "palmar_abduction"
+        negative: "palmar_adduction"
+        hard_min: -15.0
+        hard_max: 90.0
+        comfort_min: -10.0
+        comfort_max: 80.0
+        description: "Moving thumb away perpendicular to palm (+) vs against palm (-) (JOA 0-90 deg)."
+        references: ["JOA-2022"]
+      radial_abduction:
+        positive: "radial_abduction"
+        negative: "radial_adduction"
+        hard_min: -15.0
+        hard_max: 60.0
+        comfort_min: -10.0
+        comfort_max: 50.0
+        description: "Spreading thumb outward in the plane of the palm (+) (JOA 0-60 deg)."
+        references: ["JOA-2022"]
+      opposition:
+        positive: "opposition"
+        negative: "retroposition"
+        hard_min: -15.0
+        hard_max: 70.0
+        comfort_min: 0.0
+        comfort_max: 60.0
+        description: "Rotating thumb across palm toward fingertips (+)."
+        references: ["ISB-2005", "LWH-2000"]
+
+  thumb_mcp:
+    bilateral: true
+    parent: "thumb_cmc"
+    dof: 1
+    description: "Thumb metacarpophalangeal joint."
+    references: ["ISB-2005", "JOA-2022"]
+    axes:
+      flexion:
+        positive: "flexion"
+        negative: "extension"
+        hard_min: -15.0
+        hard_max: 65.0
+        comfort_min: -10.0
+        comfort_max: 60.0
+        description: "Thumb MCP flexion (+) vs extension (-) (JOA 0-60 / 0-10 deg)."
+        references: ["JOA-2022"]
+      abduction:
+        positive: "abduction"
+        negative: "adduction"
+        hard_min: -10.0
+        hard_max: 10.0
+        comfort_min: -5.0
+        comfort_max: 5.0
+        locked: true
+        description: "Thumb MCP lateral play is tightly limited by collateral ligaments."
+        references: ["ISB-2005"]
+
+  thumb_ip:
+    bilateral: true
+    parent: "thumb_mcp"
+    dof: 1
+    description: "Thumb interphalangeal hinge joint."
+    references: ["ISB-2005", "JOA-2022"]
+    axes:
+      flexion:
+        positive: "flexion"
+        negative: "hyperextension"
+        hard_min: -20.0
+        hard_max: 85.0
+        comfort_min: -10.0
+        comfort_max: 80.0
+        description: "Thumb IP flexion (+) vs extension (-) (JOA 0-80 / 0-10 deg)."
+        references: ["JOA-2022"]
+      abduction:
+        positive: "radial_bend"
+        negative: "ulnar_bend"
+        hard_min: -3.0
+        hard_max: 3.0
+        comfort_min: 0.0
+        comfort_max: 0.0
+        locked: true
+        description: "Hinge joint cannot bend laterally."
+        references: ["ISB-2005"]
+
+  # =========================================================================
+  # Index Finger (Digit 2: MCP -> PIP -> DIP)
+  # =========================================================================
+  index_mcp:
+    bilateral: true
+    parent: "wrist"
+    dof: 2
+    description: "Index finger metacarpophalangeal condyloid joint (2 DOF)."
+    references: ["ISB-2005", "JOA-2022", "LWH-2000"]
+    axes:
+      flexion:
+        positive: "flexion"
+        negative: "hyperextension"
+        hard_min: -45.0
+        hard_max: 95.0
+        comfort_min: -30.0
+        comfort_max: 90.0
+        description: "Index MCP flexion (+) vs extension (-) (JOA 0-90 / 0-45 deg)."
+        references: ["JOA-2022"]
+      abduction:
+        positive: "abduction"
+        negative: "adduction"
+        hard_min: -15.0
+        hard_max: 30.0
+        comfort_min: -10.0
+        comfort_max: 25.0
+        description: "Spreading index finger away from middle finger (+) vs squeezing inward (-)."
+        references: ["LWH-2000"]
+      axial_rotation:
+        positive: "external_twist"
+        negative: "internal_twist"
+        hard_min: -5.0
+        hard_max: 5.0
+        comfort_min: 0.0
+        comfort_max: 0.0
+        locked: true
+        description: "Independent axial twist at MCP is structurally restricted."
+        references: ["ISB-2005"]
+
+  index_pip:
+    bilateral: true
+    parent: "index_mcp"
+    dof: 1
+    description: "Index finger proximal interphalangeal hinge joint."
+    references: ["ISB-2005", "JOA-2022"]
+    axes:
+      flexion:
+        positive: "flexion"
+        negative: "hyperextension"
+        hard_min: -5.0
+        hard_max: 110.0
+        comfort_min: 0.0
+        comfort_max: 100.0
+        description: "Index PIP flexion (+) (JOA 0-100 / 0 deg extension)."
+        references: ["JOA-2022"]
+      abduction:
+        positive: "radial_bend"
+        negative: "ulnar_bend"
+        hard_min: -3.0
+        hard_max: 3.0
+        comfort_min: 0.0
+        comfort_max: 0.0
+        locked: true
+        description: "Pure hinge joint blocks lateral bending."
+        references: ["ISB-2005"]
+
+  index_dip:
+    bilateral: true
+    parent: "index_pip"
+    dof: 1
+    description: "Index finger distal interphalangeal hinge joint."
+    references: ["ISB-2005", "JOA-2022"]
+    axes:
+      flexion:
+        positive: "flexion"
+        negative: "hyperextension"
+        hard_min: -15.0
+        hard_max: 85.0
+        comfort_min: -10.0
+        comfort_max: 80.0
+        description: "Index DIP flexion (+) vs slight extension (-) (JOA 0-80 / 0-10 deg)."
+        references: ["JOA-2022"]
+      abduction:
+        positive: "radial_bend"
+        negative: "ulnar_bend"
+        hard_min: -3.0
+        hard_max: 3.0
+        comfort_min: 0.0
+        comfort_max: 0.0
+        locked: true
+        description: "Pure hinge joint blocks lateral bending."
+        references: ["ISB-2005"]
+
+  # =========================================================================
+  # Middle Finger (Digit 3: MCP -> PIP -> DIP)
+  # =========================================================================
+  middle_mcp:
+    bilateral: true
+    parent: "wrist"
+    dof: 2
+    description: "Middle finger metacarpophalangeal condyloid joint (2 DOF)."
+    references: ["ISB-2005", "JOA-2022", "LWH-2000"]
+    axes:
+      flexion:
+        positive: "flexion"
+        negative: "hyperextension"
+        hard_min: -45.0
+        hard_max: 95.0
+        comfort_min: -30.0
+        comfort_max: 90.0
+        description: "Middle MCP flexion (+) vs extension (-) (JOA 0-90 / 0-45 deg)."
+        references: ["JOA-2022"]
+      abduction:
+        positive: "radial_deviation"
+        negative: "ulnar_deviation"
+        hard_min: -20.0
+        hard_max: 20.0
+        comfort_min: -15.0
+        comfort_max: 15.0
+        description: "Tilting middle finger radially (+) vs ulnarly (-)."
+        references: ["LWH-2000"]
+      axial_rotation:
+        positive: "external_twist"
+        negative: "internal_twist"
+        hard_min: -5.0
+        hard_max: 5.0
+        comfort_min: 0.0
+        comfort_max: 0.0
+        locked: true
+        description: "Independent axial twist at MCP is structurally restricted."
+        references: ["ISB-2005"]
+
+  middle_pip:
+    bilateral: true
+    parent: "middle_mcp"
+    dof: 1
+    description: "Middle finger proximal interphalangeal hinge joint."
+    references: ["ISB-2005", "JOA-2022"]
+    axes:
+      flexion:
+        positive: "flexion"
+        negative: "hyperextension"
+        hard_min: -5.0
+        hard_max: 110.0
+        comfort_min: 0.0
+        comfort_max: 100.0
+        description: "Middle PIP flexion (+) (JOA 0-100 / 0 deg extension)."
+        references: ["JOA-2022"]
+      abduction:
+        positive: "radial_bend"
+        negative: "ulnar_bend"
+        hard_min: -3.0
+        hard_max: 3.0
+        comfort_min: 0.0
+        comfort_max: 0.0
+        locked: true
+        description: "Pure hinge joint blocks lateral bending."
+        references: ["ISB-2005"]
+
+  middle_dip:
+    bilateral: true
+    parent: "middle_pip"
+    dof: 1
+    description: "Middle finger distal interphalangeal hinge joint."
+    references: ["ISB-2005", "JOA-2022"]
+    axes:
+      flexion:
+        positive: "flexion"
+        negative: "hyperextension"
+        hard_min: -15.0
+        hard_max: 85.0
+        comfort_min: -10.0
+        comfort_max: 80.0
+        description: "Middle DIP flexion (+) vs slight extension (-) (JOA 0-80 / 0-10 deg)."
+        references: ["JOA-2022"]
+      abduction:
+        positive: "radial_bend"
+        negative: "ulnar_bend"
+        hard_min: -3.0
+        hard_max: 3.0
+        comfort_min: 0.0
+        comfort_max: 0.0
+        locked: true
+        description: "Pure hinge joint blocks lateral bending."
+        references: ["ISB-2005"]
+
+  # =========================================================================
+  # Ring Finger (Digit 4: MCP -> PIP -> DIP)
+  # =========================================================================
+  ring_mcp:
+    bilateral: true
+    parent: "wrist"
+    dof: 2
+    description: "Ring finger metacarpophalangeal condyloid joint (2 DOF)."
+    references: ["ISB-2005", "JOA-2022", "LWH-2000"]
+    axes:
+      flexion:
+        positive: "flexion"
+        negative: "hyperextension"
+        hard_min: -45.0
+        hard_max: 95.0
+        comfort_min: -30.0
+        comfort_max: 90.0
+        description: "Ring MCP flexion (+) vs extension (-) (JOA 0-90 / 0-45 deg)."
+        references: ["JOA-2022"]
+      abduction:
+        positive: "abduction"
+        negative: "adduction"
+        hard_min: -15.0
+        hard_max: 22.0
+        comfort_min: -10.0
+        comfort_max: 18.0
+        description: "Spreading ring finger ulnarly away from middle finger (+) vs inward (-)."
+        references: ["LWH-2000"]
+      axial_rotation:
+        positive: "external_twist"
+        negative: "internal_twist"
+        hard_min: -5.0
+        hard_max: 5.0
+        comfort_min: 0.0
+        comfort_max: 0.0
+        locked: true
+        description: "Independent axial twist at MCP is structurally restricted."
+        references: ["ISB-2005"]
+
+  ring_pip:
+    bilateral: true
+    parent: "ring_mcp"
+    dof: 1
+    description: "Ring finger proximal interphalangeal hinge joint."
+    references: ["ISB-2005", "JOA-2022"]
+    axes:
+      flexion:
+        positive: "flexion"
+        negative: "hyperextension"
+        hard_min: -5.0
+        hard_max: 110.0
+        comfort_min: 0.0
+        comfort_max: 100.0
+        description: "Ring PIP flexion (+) (JOA 0-100 / 0 deg extension)."
+        references: ["JOA-2022"]
+      abduction:
+        positive: "radial_bend"
+        negative: "ulnar_bend"
+        hard_min: -3.0
+        hard_max: 3.0
+        comfort_min: 0.0
+        comfort_max: 0.0
+        locked: true
+        description: "Pure hinge joint blocks lateral bending."
+        references: ["ISB-2005"]
+
+  ring_dip:
+    bilateral: true
+    parent: "ring_pip"
+    dof: 1
+    description: "Ring finger distal interphalangeal hinge joint."
+    references: ["ISB-2005", "JOA-2022"]
+    axes:
+      flexion:
+        positive: "flexion"
+        negative: "hyperextension"
+        hard_min: -15.0
+        hard_max: 85.0
+        comfort_min: -10.0
+        comfort_max: 80.0
+        description: "Ring DIP flexion (+) vs slight extension (-) (JOA 0-80 / 0-10 deg)."
+        references: ["JOA-2022"]
+      abduction:
+        positive: "radial_bend"
+        negative: "ulnar_bend"
+        hard_min: -3.0
+        hard_max: 3.0
+        comfort_min: 0.0
+        comfort_max: 0.0
+        locked: true
+        description: "Pure hinge joint blocks lateral bending."
+        references: ["ISB-2005"]
+
+  # =========================================================================
+  # Little Finger (Digit 5: MCP -> PIP -> DIP)
+  # =========================================================================
+  little_mcp:
+    bilateral: true
+    parent: "wrist"
+    dof: 2
+    description: "Little finger metacarpophalangeal condyloid joint (2 DOF)."
+    references: ["ISB-2005", "JOA-2022", "LWH-2000"]
+    axes:
+      flexion:
+        positive: "flexion"
+        negative: "hyperextension"
+        hard_min: -45.0
+        hard_max: 95.0
+        comfort_min: -30.0
+        comfort_max: 90.0
+        description: "Little MCP flexion (+) vs extension (-) (JOA 0-90 / 0-45 deg)."
+        references: ["JOA-2022"]
+      abduction:
+        positive: "abduction"
+        negative: "adduction"
+        hard_min: -15.0
+        hard_max: 30.0
+        comfort_min: -10.0
+        comfort_max: 25.0
+        description: "Spreading little finger away from ring finger (+) vs inward (-)."
+        references: ["LWH-2000"]
+      axial_rotation:
+        positive: "external_twist"
+        negative: "internal_twist"
+        hard_min: -5.0
+        hard_max: 5.0
+        comfort_min: 0.0
+        comfort_max: 0.0
+        locked: true
+        description: "Independent axial twist at MCP is structurally restricted."
+        references: ["ISB-2005"]
+
+  little_pip:
+    bilateral: true
+    parent: "little_mcp"
+    dof: 1
+    description: "Little finger proximal interphalangeal hinge joint."
+    references: ["ISB-2005", "JOA-2022"]
+    axes:
+      flexion:
+        positive: "flexion"
+        negative: "hyperextension"
+        hard_min: -5.0
+        hard_max: 110.0
+        comfort_min: 0.0
+        comfort_max: 100.0
+        description: "Little PIP flexion (+) (JOA 0-100 / 0 deg extension)."
+        references: ["JOA-2022"]
+      abduction:
+        positive: "radial_bend"
+        negative: "ulnar_bend"
+        hard_min: -3.0
+        hard_max: 3.0
+        comfort_min: 0.0
+        comfort_max: 0.0
+        locked: true
+        description: "Pure hinge joint blocks lateral bending."
+        references: ["ISB-2005"]
+
+  little_dip:
+    bilateral: true
+    parent: "little_pip"
+    dof: 1
+    description: "Little finger distal interphalangeal hinge joint."
+    references: ["ISB-2005", "JOA-2022"]
+    axes:
+      flexion:
+        positive: "flexion"
+        negative: "hyperextension"
+        hard_min: -15.0
+        hard_max: 85.0
+        comfort_min: -10.0
+        comfort_max: 80.0
+        description: "Little DIP flexion (+) vs slight extension (-) (JOA 0-80 / 0-10 deg)."
+        references: ["JOA-2022"]
+      abduction:
+        positive: "radial_bend"
+        negative: "ulnar_bend"
+        hard_min: -3.0
+        hard_max: 3.0
+        comfort_min: 0.0
+        comfort_max: 0.0
+        locked: true
+        description: "Pure hinge joint blocks lateral bending."
+        references: ["ISB-2005"]
+
+constraints:
+  # =========================================================================
+  # 1. Intrafinger PIP-DIP Kinematic Coupling (DIP ≈ 2/3 * PIP) [LWH-2000]
+  # =========================================================================
+  - id: "index_pip_dip_coupling"
+    type: "kinematic_coupling"
+    mode: "ratio"
+    bilateral: true
+    severity: "error"
+    driver: { joint: "index_pip", axis: "flexion" }
+    follower: { joint: "index_dip", axis: "flexion" }
+    active_above: 15.0
+    offset: 0.0
+    ratio: 0.6667
+    tolerance: 25.0
+    references: ["LWH-2000"]
+    description: "Index DIP flexion tracks ~2/3 of PIP flexion during active finger curling."
+    rationale: >
+      Because the flexor digitorum profundus tendon and extensor hood retinacular
+      ligaments link the PIP and DIP joints, natural curling follows DIP ≈ (2/3) PIP.
+      Deep PIP flexion with a fully straight/hyperextended DIP is anatomically abnormal.
+
+  - id: "middle_pip_dip_coupling"
+    type: "kinematic_coupling"
+    mode: "ratio"
+    bilateral: true
+    severity: "error"
+    driver: { joint: "middle_pip", axis: "flexion" }
+    follower: { joint: "middle_dip", axis: "flexion" }
+    active_above: 15.0
+    offset: 0.0
+    ratio: 0.6667
+    tolerance: 25.0
+    references: ["LWH-2000"]
+    description: "Middle DIP flexion tracks ~2/3 of PIP flexion during active finger curling."
+    rationale: >
+      Flexor digitorum profundus and extensor hood linkages force DIP flexion to
+      scale with PIP flexion (~2/3 ratio) during unconstrained motion.
+
+  - id: "ring_pip_dip_coupling"
+    type: "kinematic_coupling"
+    mode: "ratio"
+    bilateral: true
+    severity: "error"
+    driver: { joint: "ring_pip", axis: "flexion" }
+    follower: { joint: "ring_dip", axis: "flexion" }
+    active_above: 15.0
+    offset: 0.0
+    ratio: 0.6667
+    tolerance: 25.0
+    references: ["LWH-2000"]
+    description: "Ring DIP flexion tracks ~2/3 of PIP flexion during active finger curling."
+    rationale: >
+      Flexor digitorum profundus and extensor hood linkages force DIP flexion to
+      scale with PIP flexion (~2/3 ratio) during unconstrained motion.
+
+  - id: "little_pip_dip_coupling"
+    type: "kinematic_coupling"
+    mode: "ratio"
+    bilateral: true
+    severity: "error"
+    driver: { joint: "little_pip", axis: "flexion" }
+    follower: { joint: "little_dip", axis: "flexion" }
+    active_above: 15.0
+    offset: 0.0
+    ratio: 0.6667
+    tolerance: 25.0
+    references: ["LWH-2000"]
+    description: "Little DIP flexion tracks ~2/3 of PIP flexion during active finger curling."
+    rationale: >
+      Flexor digitorum profundus and extensor hood linkages force DIP flexion to
+      scale with PIP flexion (~2/3 ratio) during unconstrained motion.
+
+  # =========================================================================
+  # 2. MCP Flexion Locks Finger Abduction (Collateral Ligament Cam) [LWH-2000]
+  # =========================================================================
+  - id: "index_mcp_flexion_locks_abduction"
+    type: "conditional_limit"
+    bilateral: true
+    severity: "error"
+    driver: { joint: "index_mcp", axis: "flexion" }
+    target: { joint: "index_mcp", axis: "abduction" }
+    breakpoints:
+      - { driver_value: -45.0, min: -15.0, max: 30.0 }
+      - { driver_value: 0.0,   min: -15.0, max: 30.0 }
+      - { driver_value: 45.0,  min: -10.0, max: 18.0 }
+      - { driver_value: 75.0,  min: -5.0,  max: 8.0 }
+      - { driver_value: 95.0,  min: -3.0,  max: 3.0 }
+    references: ["LWH-2000"]
+    description: "Deep index MCP flexion tightens collateral ligaments and prevents finger splaying."
+    rationale: >
+      Due to the cam-shaped metacarpal head, MCP collateral ligaments are slack in
+      extension (allowing full splay) but taut in 90 deg flexion, locking finger
+      abduction near 0 deg in a closed fist.
+
+  - id: "middle_mcp_flexion_locks_abduction"
+    type: "conditional_limit"
+    bilateral: true
+    severity: "error"
+    driver: { joint: "middle_mcp", axis: "flexion" }
+    target: { joint: "middle_mcp", axis: "abduction" }
+    breakpoints:
+      - { driver_value: -45.0, min: -20.0, max: 20.0 }
+      - { driver_value: 0.0,   min: -20.0, max: 20.0 }
+      - { driver_value: 45.0,  min: -12.0, max: 12.0 }
+      - { driver_value: 75.0,  min: -5.0,  max: 5.0 }
+      - { driver_value: 95.0,  min: -3.0,  max: 3.0 }
+    references: ["LWH-2000"]
+    description: "Deep middle MCP flexion tightens collateral ligaments and locks lateral deviation."
+    rationale: >
+      MCP collateral ligament tension increases with flexion, collapsing lateral
+      abduction/adduction range toward 0 deg in a flexed fist.
+
+  - id: "ring_mcp_flexion_locks_abduction"
+    type: "conditional_limit"
+    bilateral: true
+    severity: "error"
+    driver: { joint: "ring_mcp", axis: "flexion" }
+    target: { joint: "ring_mcp", axis: "abduction" }
+    breakpoints:
+      - { driver_value: -45.0, min: -15.0, max: 22.0 }
+      - { driver_value: 0.0,   min: -15.0, max: 22.0 }
+      - { driver_value: 45.0,  min: -8.0,  max: 14.0 }
+      - { driver_value: 75.0,  min: -4.0,  max: 6.0 }
+      - { driver_value: 95.0,  min: -3.0,  max: 3.0 }
+    references: ["LWH-2000"]
+    description: "Deep ring MCP flexion tightens collateral ligaments and prevents finger splaying."
+    rationale: >
+      MCP collateral ligament tension increases with flexion, preventing splayed
+      fingers when forming a fist.
+
+  - id: "little_mcp_flexion_locks_abduction"
+    type: "conditional_limit"
+    bilateral: true
+    severity: "error"
+    driver: { joint: "little_mcp", axis: "flexion" }
+    target: { joint: "little_mcp", axis: "abduction" }
+    breakpoints:
+      - { driver_value: -45.0, min: -15.0, max: 30.0 }
+      - { driver_value: 0.0,   min: -15.0, max: 30.0 }
+      - { driver_value: 45.0,  min: -10.0, max: 18.0 }
+      - { driver_value: 75.0,  min: -5.0,  max: 8.0 }
+      - { driver_value: 95.0,  min: -3.0,  max: 3.0 }
+    references: ["LWH-2000"]
+    description: "Deep little MCP flexion tightens collateral ligaments and prevents finger splaying."
+    rationale: >
+      MCP collateral ligament tension increases with flexion, preventing splayed
+      fingers when forming a fist.
+
+  # =========================================================================
+  # 3. Interfinger Enslaving (Juncturae Tendinum on Ring Finger) [LWH-2000]
+  # =========================================================================
+  - id: "ring_mcp_interfinger_enslaving"
+    type: "kinematic_coupling"
+    mode: "weighted_sum"
+    bilateral: true
+    severity: "error"
+    conditions:
+      - { joint: "middle_mcp", axis: "flexion", min: 65.0, max: 95.0 }
+      - { joint: "little_mcp", axis: "flexion", min: 65.0, max: 95.0 }
+    terms:
+      - { joint: "middle_mcp", axis: "flexion", weight: 0.5 }
+      - { joint: "little_mcp", axis: "flexion", weight: 0.5 }
+      - { joint: "ring_mcp",   axis: "flexion", weight: -1.0 }
+    min: -90.0
+    max: 55.0
+    clamp_target:
+      joint: "ring_mcp"
+      axis: "flexion"
+    references: ["LWH-2000"]
+    description: "Ring finger cannot remain fully straight when both middle and little MCP joints are deeply flexed."
+    rationale: >
+      Intertendinous connections (juncturae tendinum) between the extensor digitorum
+      tendons of digits 3, 4, and 5 mechanically pull the ring finger into flexion
+      whenever both adjacent fingers (middle and little) flex deeply. Peace signs and
+      rock-horns remain unrestricted because one adjacent finger stays extended.
+
+  # =========================================================================
+  # 4. Tenodesis Effect (Multi-Articular Wrist <-> Finger ROM) [TENO]
+  # =========================================================================
+  - id: "tenodesis_wrist_index_mcp"
+    type: "conditional_limit"
+    bilateral: true
+    severity: "error"
+    driver: { joint: "wrist", axis: "flexion" }
+    target: { joint: "index_mcp", axis: "flexion" }
+    breakpoints:
+      - { driver_value: -75.0, min: 5.0,   max: 95.0 }
+      - { driver_value: -45.0, min: -15.0, max: 95.0 }
+      - { driver_value: 0.0,   min: -45.0, max: 95.0 }
+      - { driver_value: 55.0,  min: -45.0, max: 80.0 }
+      - { driver_value: 90.0,  min: -45.0, max: 60.0 }
+    references: ["TENO"]
+    description: "Wrist flexion/extension modulates index MCP ROM via extrinsic tendon tenodesis."
+    rationale: >
+      By the tenodesis effect, extreme wrist palmar flexion stretches the extrinsic
+      extensors and causes flexor active insufficiency (limiting full fist closure),
+      whereas extreme wrist dorsiflexion tensions the extrinsic flexors (blocking
+      simultaneous finger hyperextension).
+
+  - id: "tenodesis_wrist_middle_mcp"
+    type: "conditional_limit"
+    bilateral: true
+    severity: "error"
+    driver: { joint: "wrist", axis: "flexion" }
+    target: { joint: "middle_mcp", axis: "flexion" }
+    breakpoints:
+      - { driver_value: -75.0, min: 5.0,   max: 95.0 }
+      - { driver_value: -45.0, min: -15.0, max: 95.0 }
+      - { driver_value: 0.0,   min: -45.0, max: 95.0 }
+      - { driver_value: 55.0,  min: -45.0, max: 80.0 }
+      - { driver_value: 90.0,  min: -45.0, max: 60.0 }
+    references: ["TENO"]
+    description: "Wrist flexion/extension modulates middle MCP ROM via extrinsic tendon tenodesis."
+    rationale: >
+      Multi-articular finger flexor and extensor tendons crossing the wrist restrict
+      full fist closure during maximal palmar flexion and block finger hyperextension
+      during maximal wrist dorsiflexion.
+
+  - id: "tenodesis_wrist_ring_mcp"
+    type: "conditional_limit"
+    bilateral: true
+    severity: "error"
+    driver: { joint: "wrist", axis: "flexion" }
+    target: { joint: "ring_mcp", axis: "flexion" }
+    breakpoints:
+      - { driver_value: -75.0, min: 5.0,   max: 95.0 }
+      - { driver_value: -45.0, min: -15.0, max: 95.0 }
+      - { driver_value: 0.0,   min: -45.0, max: 95.0 }
+      - { driver_value: 55.0,  min: -45.0, max: 80.0 }
+      - { driver_value: 90.0,  min: -45.0, max: 60.0 }
+    references: ["TENO"]
+    description: "Wrist flexion/extension modulates ring MCP ROM via extrinsic tendon tenodesis."
+    rationale: >
+      Multi-articular finger flexor and extensor tendons crossing the wrist restrict
+      full fist closure during maximal palmar flexion and block finger hyperextension
+      during maximal wrist dorsiflexion.
+
+  - id: "tenodesis_wrist_little_mcp"
+    type: "conditional_limit"
+    bilateral: true
+    severity: "error"
+    driver: { joint: "wrist", axis: "flexion" }
+    target: { joint: "little_mcp", axis: "flexion" }
+    breakpoints:
+      - { driver_value: -75.0, min: 5.0,   max: 95.0 }
+      - { driver_value: -45.0, min: -15.0, max: 95.0 }
+      - { driver_value: 0.0,   min: -45.0, max: 95.0 }
+      - { driver_value: 55.0,  min: -45.0, max: 80.0 }
+      - { driver_value: 90.0,  min: -45.0, max: 60.0 }
+    references: ["TENO"]
+    description: "Wrist flexion/extension modulates little MCP ROM via extrinsic tendon tenodesis."
+    rationale: >
+      Multi-articular finger flexor and extensor tendons crossing the wrist restrict
+      full fist closure during maximal palmar flexion and block finger hyperextension
+      during maximal wrist dorsiflexion.

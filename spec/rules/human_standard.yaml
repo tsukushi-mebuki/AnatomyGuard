@@ -9,3 +9,4 @@ units: "deg"
 
 includes:
   - "modules/upper_limb.yaml"
+  - "modules/hand.yaml"

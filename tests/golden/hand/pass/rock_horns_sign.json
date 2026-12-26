@@ -1,0 +1,29 @@
+{
+  "name": "rock_horns_sign",
+  "description": "Rock-on / horns gesture with index and little fingers extended while middle and ring fingers flex.",
+  "ruleset": "human_standard",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "rock_horns_sign",
+    "units": "deg",
+    "joints": {
+      "left_index_mcp": { "flexion": 0.0, "abduction": 10.0 },
+      "left_index_pip": { "flexion": 5.0 },
+      "left_index_dip": { "flexion": 0.0 },
+      "left_middle_mcp": { "flexion": 85.0, "abduction": 0.0 },
+      "left_middle_pip": { "flexion": 90.0 },
+      "left_middle_dip": { "flexion": 60.0 },
+      "left_ring_mcp": { "flexion": 85.0, "abduction": 0.0 },
+      "left_ring_pip": { "flexion": 90.0 },
+      "left_ring_dip": { "flexion": 60.0 },
+      "left_little_mcp": { "flexion": 0.0, "abduction": 15.0 },
+      "left_little_pip": { "flexion": 5.0 },
+      "left_little_dip": { "flexion": 0.0 }
+    }
+  },
+  "expected": {
+    "status": "pass",
+    "passed": true,
+    "expected_rule_ids": []
+  }
+}

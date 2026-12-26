@@ -56,7 +56,28 @@ Calibrated against **JOA 2022**, **ISB 2005 (Wu et al.)**, and 3D scapular/wrist
 
 ---
 
-## 4. Severity Semantics
+## 4. Hand & Finger Axis Definitions (`modules/hand.yaml`)
+
+All 15 hand joints are `bilateral: true` (expanding to `left_*` / `right_*`). Neutral (`0°`) corresponds to an open flat hand with fingers aligned straight forward.
+
+| Joint(s) | Axis | Positive (`+`) | Negative (`-`) | Hard Limit (`deg`) | Comfort Limit (`deg`) |
+| :--- | :--- | :--- | :--- | :---: | :---: |
+| `thumb_cmc` | `palmar_abduction` | Away perpendicular to palm | Against palm | `[-15, 90]` | `[-10, 80]` |
+| `thumb_cmc` | `radial_abduction` | Outward in palm plane | Inward | `[-15, 60]` | `[-10, 50]` |
+| `thumb_cmc` | `opposition` | Across palm toward digits | Retroposition | `[-15, 70]` | `[0, 60]` |
+| `thumb_mcp` | `flexion` | Flexion | Extension | `[-15, 65]` | `[-10, 60]` |
+| `thumb_ip` | `flexion` | Flexion | Hyperextension | `[-20, 85]` | `[-10, 80]` |
+| `{index,middle,ring,little}_mcp` | `flexion` | Flexion (curl) | Hyperextension | `[-45, 95]` | `[-30, 90]` |
+| `{index,little}_mcp` | `abduction` | Splay away from middle | Squeeze inward | `[-15, 30]` | `[-10, 25]` |
+| `middle_mcp` | `abduction` | Radial deviation | Ulnar deviation | `[-20, 20]` | `[-15, 15]` |
+| `ring_mcp` | `abduction` | Splay away from middle | Squeeze inward | `[-15, 22]` | `[-10, 18]` |
+| `{index,middle,ring,little}_pip` | `flexion` | Flexion | Hyperextension | `[-5, 110]` | `[0, 100]` |
+| `{index,middle,ring,little}_dip` | `flexion` | Flexion | Hyperextension | `[-15, 85]` | `[-10, 80]` |
+| `*_pip`, `*_dip`, `thumb_ip` | `abduction` | Lateral bend (locked) | Lateral bend (locked) | `[-3, 3]` | `[0, 0]` |
+
+---
+
+## 5. Severity Semantics
 
 * **`pass`**: All provided joint axes are within both hard and comfort ranges, and all dynamic constraints hold.
 * **`warn`**: No hard limits or `error`-severity constraints are broken, but one or more axes exceed the `comfort` range (or trigger a `warning`-severity constraint). `passed` remains `true`.

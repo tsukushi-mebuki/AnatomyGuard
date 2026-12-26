@@ -1,0 +1,20 @@
+{
+  "name": "isolated_ring_finger_extension",
+  "description": "Fully extending the ring finger while both middle and little MCP joints are deeply flexed (85 deg) violates juncturae tendinum enslaving.",
+  "ruleset": "human_standard",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "isolated_ring_finger_extension",
+    "units": "deg",
+    "joints": {
+      "right_middle_mcp": { "flexion": 85.0 },
+      "right_ring_mcp": { "flexion": 0.0 },
+      "right_little_mcp": { "flexion": 85.0 }
+    }
+  },
+  "expected": {
+    "status": "fail",
+    "passed": false,
+    "expected_rule_ids": ["ring_mcp_interfinger_enslaving"]
+  }
+}

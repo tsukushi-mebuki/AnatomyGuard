@@ -1,0 +1,33 @@
+{
+  "name": "closed_fist",
+  "description": "Anatomically valid closed fist with slight wrist dorsiflexion, locked 0 deg finger abduction, and coupled PIP-DIP curl.",
+  "ruleset": "human_standard",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "closed_fist",
+    "units": "deg",
+    "joints": {
+      "right_wrist": { "flexion": -15.0, "radial_deviation": 5.0 },
+      "right_thumb_cmc": { "palmar_abduction": 35.0, "radial_abduction": 10.0, "opposition": 55.0 },
+      "right_thumb_mcp": { "flexion": 45.0 },
+      "right_thumb_ip": { "flexion": 60.0 },
+      "right_index_mcp": { "flexion": 85.0, "abduction": 0.0 },
+      "right_index_pip": { "flexion": 95.0 },
+      "right_index_dip": { "flexion": 63.0 },
+      "right_middle_mcp": { "flexion": 85.0, "abduction": 0.0 },
+      "right_middle_pip": { "flexion": 95.0 },
+      "right_middle_dip": { "flexion": 63.0 },
+      "right_ring_mcp": { "flexion": 85.0, "abduction": 0.0 },
+      "right_ring_pip": { "flexion": 95.0 },
+      "right_ring_dip": { "flexion": 63.0 },
+      "right_little_mcp": { "flexion": 85.0, "abduction": 0.0 },
+      "right_little_pip": { "flexion": 95.0 },
+      "right_little_dip": { "flexion": 63.0 }
+    }
+  },
+  "expected": {
+    "status": "pass",
+    "passed": true,
+    "expected_rule_ids": []
+  }
+}
