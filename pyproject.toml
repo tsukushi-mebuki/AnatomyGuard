@@ -53,6 +53,12 @@ dev = [
   "types-jsonschema>=4.20",
 ]
 
+[project.urls]
+Homepage = "https://github.com/tsukushi-mebuki/AnatomyGuard"
+Repository = "https://github.com/tsukushi-mebuki/AnatomyGuard"
+Issues = "https://github.com/tsukushi-mebuki/AnatomyGuard/issues"
+Changelog = "https://github.com/tsukushi-mebuki/AnatomyGuard/blob/main/CHANGELOG.md"
+
 [project.scripts]
 anatomy-guard = "anatomy_guard.cli:main"
 anatomy-guard-mcp = "anatomy_guard.adapters.mcp_server:main"
