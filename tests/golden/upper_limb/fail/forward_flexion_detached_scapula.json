@@ -1,0 +1,19 @@
+{
+  "name": "forward_flexion_detached_scapula",
+  "description": "High forward shoulder flexion (130 deg) past the 60 deg setting phase without scapular upward rotation.",
+  "ruleset": "human_standard",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "forward_flexion_detached_scapula",
+    "units": "deg",
+    "joints": {
+      "right_scapula": { "upward_rotation": 0.0 },
+      "right_shoulder": { "flexion": 130.0 }
+    }
+  },
+  "expected": {
+    "status": "fail",
+    "passed": false,
+    "expected_rule_ids": ["scapulohumeral_rhythm_flexion"]
+  }
+}

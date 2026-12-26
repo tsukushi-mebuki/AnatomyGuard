@@ -1,0 +1,18 @@
+{
+  "name": "wrist_anti_dtm_dorsi_ulnar",
+  "description": "Opposite-diagonal wrist combination (dorsiflexion + strong ulnar deviation) violates asymmetric DTM envelope.",
+  "ruleset": "human_standard",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "wrist_anti_dtm_dorsi_ulnar",
+    "units": "deg",
+    "joints": {
+      "left_wrist": { "flexion": -55.0, "radial_deviation": -35.0 }
+    }
+  },
+  "expected": {
+    "status": "fail",
+    "passed": false,
+    "expected_rule_ids": ["wrist_dtm_envelope"]
+  }
+}

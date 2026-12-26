@@ -1,0 +1,18 @@
+{
+  "name": "shoulder_extension_over_rotation",
+  "description": "Excessive external rotation while the arm is extended behind the torso (-45 deg flexion).",
+  "ruleset": "human_standard",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "shoulder_extension_over_rotation",
+    "units": "deg",
+    "joints": {
+      "right_shoulder": { "flexion": -45.0, "axial_rotation": 65.0 }
+    }
+  },
+  "expected": {
+    "status": "fail",
+    "passed": false,
+    "expected_rule_ids": ["shoulder_extension_limits_rotation"]
+  }
+}

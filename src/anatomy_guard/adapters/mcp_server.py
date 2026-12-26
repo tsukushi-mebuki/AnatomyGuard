@@ -166,6 +166,7 @@ class MCPAnatomyService:
                 "severity": c.severity,
                 "description": c.description,
                 "rationale": c.rationale,
+                "references": list(c.references),
             }
             for c in rs.constraints
         ]
@@ -175,6 +176,7 @@ class MCPAnatomyService:
             "name": rs.name,
             "schema_version": rs.schema_version,
             "units": rs.units,
+            "references": rs.references,
             "joints": joints_summary,
             "constraints": constraints_summary,
         }

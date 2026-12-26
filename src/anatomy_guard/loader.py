@@ -141,6 +141,7 @@ def _load_raw_resolved(
 
     joints: dict[str, Any] = {}
     constraints: list[dict[str, Any]] = []
+    references: dict[str, str] = {}
 
     if "extends" in data and data["extends"]:
         parent_ref = data["extends"]
@@ -149,6 +150,7 @@ def _load_raw_resolved(
             parent_candidate if parent_candidate.is_file() else resolve_ruleset_path(parent_ref)
         )
         parent_data = _load_raw_resolved(parent_path, visited, allowed_roots=allowed_roots)
+        references.update(parent_data.get("references", {}))
         joints = _deep_merge_joint_dicts(joints, parent_data.get("joints", {}))
         constraints = _merge_constraints(constraints, parent_data.get("constraints", []))
 
@@ -157,9 +159,12 @@ def _load_raw_resolved(
         if not include_path.is_file():
             include_path = resolve_ruleset_path(include_ref)
         inc_data = _load_raw_resolved(include_path, visited, allowed_roots=allowed_roots)
+        references.update(inc_data.get("references", {}))
         joints = _deep_merge_joint_dicts(joints, inc_data.get("joints", {}))
         constraints = _merge_constraints(constraints, inc_data.get("constraints", []))
 
+    if data.get("references"):
+        references.update(data["references"])
     if data.get("joints"):
         joints = _deep_merge_joint_dicts(joints, data["joints"])
     if data.get("constraints"):
@@ -173,6 +178,7 @@ def _load_raw_resolved(
         "name": data.get("name"),
         "description": data.get("description"),
         "units": data.get("units", "deg"),
+        "references": references,
         "joints": joints,
         "constraints": constraints,
     }
@@ -204,6 +210,7 @@ def load_ruleset(
         name=resolved["name"],
         description=resolved["description"],
         units=resolved["units"],
+        references=resolved["references"],
         joints=joints,
         constraints=constraints,
     )

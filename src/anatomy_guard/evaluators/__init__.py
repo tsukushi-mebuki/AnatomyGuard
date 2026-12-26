@@ -4,6 +4,7 @@ from anatomy_guard.evaluators.base import ConstraintEvaluator, EvaluatorRegistry
 from anatomy_guard.evaluators.conditional_limit import ConditionalLimitEvaluator
 from anatomy_guard.evaluators.hard_limit import evaluate_hard_limits
 from anatomy_guard.evaluators.kinematic_coupling import KinematicCouplingEvaluator
+from anatomy_guard.evaluators.polygon_envelope import PolygonEnvelopeEvaluator
 
 
 def default_registry() -> EvaluatorRegistry:
@@ -12,6 +13,7 @@ def default_registry() -> EvaluatorRegistry:
         (
             ConditionalLimitEvaluator(),
             KinematicCouplingEvaluator(),
+            PolygonEnvelopeEvaluator(),
         )
     )
 
@@ -21,6 +23,7 @@ __all__ = [
     "ConstraintEvaluator",
     "EvaluatorRegistry",
     "KinematicCouplingEvaluator",
+    "PolygonEnvelopeEvaluator",
     "default_registry",
     "evaluate_hard_limits",
 ]

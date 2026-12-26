@@ -13,6 +13,6 @@
   "expected": {
     "status": "fail",
     "passed": false,
-    "expected_rule_ids": ["wrist_flexion_restricts_deviation"]
+    "expected_rule_ids": ["wrist_dtm_envelope"]
   }
 }

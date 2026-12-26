@@ -25,6 +25,7 @@ class AxisLimit(BaseModel):
     comfort_max: float | None = None
     locked: bool = False
     description: str | None = None
+    references: tuple[str, ...] = Field(default_factory=tuple)
 
     @model_validator(mode="after")
     def _validate_bounds(self) -> AxisLimit:
@@ -50,6 +51,7 @@ class JointDefinition(BaseModel):
     parent: str | None = None
     dof: int | None = Field(default=None, ge=0, le=3)
     description: str | None = None
+    references: tuple[str, ...] = Field(default_factory=tuple)
     axes: dict[str, AxisLimit]
 
 
@@ -69,6 +71,7 @@ class ConstraintSpec(BaseModel):
     severity: Severity = "error"
     description: str | None = None
     rationale: str | None = None
+    references: tuple[str, ...] = Field(default_factory=tuple)
 
     def extra_params(self) -> dict[str, Any]:
         """Return evaluator-specific fields beyond the shared metadata."""
@@ -85,6 +88,7 @@ class RuleSet(BaseModel):
     name: str | None = None
     description: str | None = None
     units: Literal["deg"] = "deg"
+    references: dict[str, str] = Field(default_factory=dict)
     joints: dict[str, JointDefinition] = Field(default_factory=dict)
     constraints: tuple[ConstraintSpec, ...] = Field(default_factory=tuple)
 

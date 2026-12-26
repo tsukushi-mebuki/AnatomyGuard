@@ -1,0 +1,20 @@
+{
+  "name": "dart_thrower_cocking",
+  "description": "Natural Dart-Thrower's Motion (DTM) cocking posture combining wrist dorsiflexion with radial deviation.",
+  "ruleset": "human_standard",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "dart_thrower_cocking",
+    "units": "deg",
+    "joints": {
+      "right_elbow": { "flexion": 90.0 },
+      "right_forearm": { "pronation": 0.0 },
+      "right_wrist": { "flexion": -50.0, "radial_deviation": 18.0 }
+    }
+  },
+  "expected": {
+    "status": "pass",
+    "passed": true,
+    "expected_rule_ids": []
+  }
+}

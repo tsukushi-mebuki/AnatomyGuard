@@ -1,0 +1,21 @@
+{
+  "name": "overhead_with_posterior_tilt",
+  "description": "Coordinated overhead arm reach including 3D scapular upward rotation and posterior tilt.",
+  "ruleset": "human_standard",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "overhead_with_posterior_tilt",
+    "units": "deg",
+    "joints": {
+      "right_scapula": { "elevation": 18.0, "upward_rotation": 50.0, "posterior_tilt": 15.0 },
+      "right_shoulder": { "flexion": 140.0, "abduction": 150.0, "axial_rotation": 40.0 },
+      "right_elbow": { "flexion": 10.0 },
+      "right_forearm": { "pronation": 10.0 }
+    }
+  },
+  "expected": {
+    "status": "pass",
+    "passed": true,
+    "expected_rule_ids": []
+  }
+}

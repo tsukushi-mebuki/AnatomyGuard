@@ -32,22 +32,26 @@ Sign conventions are **anatomically mirrored** so that the same numerical range 
 
 ---
 
-## 3. Upper Limb Axis Definitions (MVP)
+## 3. Upper Limb Axis Definitions (Clinical Reference Grade)
+
+Calibrated against **JOA 2022**, **ISB 2005 (Wu et al.)**, and 3D scapular/wrist biomechanics (see [references/upper_limb_biomechanics.md](references/upper_limb_biomechanics.md)).
 
 | Joint | Axis | Positive (`+`) | Negative (`-`) | Hard Limit (`deg`) | Comfort Limit (`deg`) |
 | :--- | :--- | :--- | :--- | :---: | :---: |
-| `scapula` | `elevation` | Elevation (shrug up) | Depression (drop down) | `[-10, 45]` | `[-5, 30]` |
-| `scapula` | `protraction` | Protraction (forward) | Retraction (backward) | `[-20, 30]` | `[-15, 25]` |
+| `scapula` | `elevation` | Elevation (shrug up) | Depression (drop down) | `[-10, 40]` | `[-10, 20]` |
+| `scapula` | `protraction` | Protraction (forward) | Retraction (backward) | `[-25, 30]` | `[-15, 25]` |
 | `scapula` | `upward_rotation` | Upward rotation | Downward rotation | `[-5, 60]` | `[0, 50]` |
-| `shoulder` | `flexion` | Flexion (arm forward/up) | Extension (arm backward) | `[-60, 180]` | `[-45, 165]` |
-| `shoulder` | `abduction` | Abduction (away from torso) | Adduction (across torso) | `[-45, 180]` | `[-30, 165]` |
-| `shoulder` | `axial_rotation` | External rotation | Internal rotation | `[-90, 90]` | `[-70, 80]` |
-| `elbow` | `flexion` | Flexion (bend) | Hyperextension | `[-10, 145]` | `[0, 135]` |
+| `scapula` | `posterior_tilt` | Posterior tilt | Anterior tilt | `[-15, 35]` | `[-10, 25]` |
+| `shoulder` | `flexion` | Flexion (arm forward/up) | Extension (arm backward) | `[-55, 180]` | `[-50, 170]` |
+| `shoulder` | `abduction` | Abduction (away from torso) | Adduction (across torso) | `[-45, 180]` | `[-30, 170]` |
+| `shoulder` | `horizontal_adduction` | Horizontal adduction (across chest) | Horizontal abduction (behind) | `[-40, 135]` | `[-30, 130]` |
+| `shoulder` | `axial_rotation` | External rotation | Internal rotation | `[-90, 95]` | `[-80, 85]` |
+| `elbow` | `flexion` | Flexion (bend) | Hyperextension | `[-10, 145]` | `[-5, 135]` |
 | `elbow` | `varus_valgus` | Valgus (locked) | Varus (locked) | `[-5, 5]` | `[0, 0]` |
 | `elbow` | `axial_rotation` | External twist (locked) | Internal twist (locked) | `[0, 0]` | — |
 | `forearm` | `pronation` | Pronation (palm inward/down) | Supination (palm outward/up) | `[-90, 90]` | `[-80, 80]` |
-| `wrist` | `flexion` | Palmar flexion (palm in) | Dorsiflexion (hand back) | `[-75, 85]` | `[-65, 75]` |
-| `wrist` | `radial_deviation` | Radial (thumb side) | Ulnar (pinky side) | `[-45, 25]` | `[-35, 20]` |
+| `wrist` | `flexion` | Palmar flexion (palm in) | Dorsiflexion (hand back) | `[-75, 90]` | `[-70, 85]` |
+| `wrist` | `radial_deviation` | Radial (thumb side) | Ulnar (pinky side) | `[-55, 25]` | `[-45, 20]` |
 | `wrist` | `axial_rotation` | External twist (locked) | Internal twist (locked) | `[-5, 5]` | `[0, 0]` |
 
 ---

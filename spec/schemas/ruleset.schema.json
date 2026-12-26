@@ -31,6 +31,11 @@
       "default": "deg",
       "description": "Angle unit used across all numeric thresholds."
     },
+    "references": {
+      "type": "object",
+      "description": "Map of citation codes (e.g., JOA-2022, ISB-2005) to bibliographic references.",
+      "additionalProperties": { "type": "string" }
+    },
     "extends": {
       "type": "string",
       "description": "Relative path to a parent ruleset YAML to inherit from."
@@ -91,7 +96,11 @@
         "comfort_min": { "type": "number" },
         "comfort_max": { "type": "number" },
         "locked": { "type": "boolean", "default": false },
-        "description": { "type": "string" }
+        "description": { "type": "string" },
+        "references": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
       }
     },
     "jointDefinition": {
@@ -114,6 +123,10 @@
           "maximum": 3
         },
         "description": { "type": "string" },
+        "references": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
         "axes": {
           "type": "object",
           "minProperties": 1,
@@ -196,6 +209,11 @@
         "rationale": {
           "type": "string",
           "description": "Anatomical explanation returned to users and LLM agents for self-correction."
+        },
+        "references": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Citation codes referencing entries in the ruleset's `references` catalog."
         }
       },
       "allOf": [
@@ -216,6 +234,31 @@
                 "type": "array",
                 "minItems": 2,
                 "items": { "$ref": "#/$defs/breakpoint" }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "polygon_envelope" } } },
+          "then": {
+            "required": ["x_axis", "y_axis", "vertices"],
+            "properties": {
+              "x_axis": { "$ref": "#/$defs/jointAxisRef" },
+              "y_axis": { "$ref": "#/$defs/jointAxisRef" },
+              "vertices": {
+                "type": "array",
+                "minItems": 3,
+                "items": {
+                  "type": "array",
+                  "items": { "type": "number" },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "clamp_strategy": {
+                "type": "string",
+                "enum": ["nearest_point", "y_only", "x_only"],
+                "default": "nearest_point"
               }
             }
           }
