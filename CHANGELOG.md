@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-27
+
 ### Fixed
 - **Eliminated rounding non-convergence in self-correction loop**: Added shared `BOUNDARY_EPS = 1e-4` and `round_inward()` across evaluators and `engine.py`, preventing `round(..., 4)` from pushing clamped `suggested_value` outside exact bounds (previously caused 396/500 random poses to loop).
 - **Intersected conflicting rule intervals in `engine.py`**: Replaced blind last-write-wins overwrite when building `suggested_pose` with interval intersection bounded by the target axis's hard/comfort limits.
