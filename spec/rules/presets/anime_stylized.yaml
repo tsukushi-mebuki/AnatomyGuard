@@ -44,10 +44,17 @@ overrides:
   constraints:
     shoulder_impingement_internal_rotation:
       breakpoints:
+        - { driver_value: -45.0, min: -90.0, max: 80.0 }
         - { driver_value: 0.0,   min: -90.0, max: 80.0 }
         - { driver_value: 90.0,  min: -90.0, max: 100.0 }
         - { driver_value: 135.0, min: -45.0, max: 100.0 }
         - { driver_value: 180.0, min: -20.0, max: 90.0 }
+    shoulder_extension_limits_rotation:
+      when_driver_range: [-55.0, 0.0]
+      breakpoints:
+        - { driver_value: -55.0, min: -40.0, max: 30.0 }
+        - { driver_value: -30.0, min: -60.0, max: 50.0 }
+        - { driver_value: 0.0,   min: -95.0, max: 100.0 }
     # `raised_elbow_palm_orientation_dislocation` remains disabled (inherited from human_standard)
     # until replaced by a direct FK palm-normal orientation evaluator.
     elbow_extension_modulates_forearm_rotation:
@@ -57,3 +64,45 @@ overrides:
         - { driver_value: 45.0,  min: -90.0, max: 95.0 }
         - { driver_value: 90.0,  min: -95.0, max: 95.0 }
         - { driver_value: 150.0, min: -90.0, max: 92.0 }
+    wrist_dtm_envelope:
+      vertices:
+        - [-85.0, 2.0]
+        - [-70.0, 14.0]
+        - [-35.0, 25.0]
+        - [0.0,   22.0]
+        - [45.0,  10.0]
+        - [85.0,  0.0]
+        - [95.0,  -15.0]
+        - [65.0,  -35.0]
+        - [25.0,  -55.0]
+        - [0.0,   -50.0]
+        - [-40.0, -25.0]
+        - [-85.0, -5.0]
+    tenodesis_wrist_index_mcp:
+      breakpoints:
+        - { driver_value: -85.0, min: 5.0,   max: 95.0 }
+        - { driver_value: -45.0, min: -15.0, max: 95.0 }
+        - { driver_value: 0.0,   min: -45.0, max: 95.0 }
+        - { driver_value: 55.0,  min: -45.0, max: 80.0 }
+        - { driver_value: 95.0,  min: -45.0, max: 60.0 }
+    tenodesis_wrist_middle_mcp:
+      breakpoints:
+        - { driver_value: -85.0, min: 5.0,   max: 95.0 }
+        - { driver_value: -45.0, min: -15.0, max: 95.0 }
+        - { driver_value: 0.0,   min: -45.0, max: 95.0 }
+        - { driver_value: 55.0,  min: -45.0, max: 80.0 }
+        - { driver_value: 95.0,  min: -45.0, max: 60.0 }
+    tenodesis_wrist_ring_mcp:
+      breakpoints:
+        - { driver_value: -85.0, min: 5.0,   max: 95.0 }
+        - { driver_value: -45.0, min: -15.0, max: 95.0 }
+        - { driver_value: 0.0,   min: -45.0, max: 95.0 }
+        - { driver_value: 55.0,  min: -45.0, max: 80.0 }
+        - { driver_value: 95.0,  min: -45.0, max: 60.0 }
+    tenodesis_wrist_little_mcp:
+      breakpoints:
+        - { driver_value: -85.0, min: 5.0,   max: 95.0 }
+        - { driver_value: -45.0, min: -15.0, max: 95.0 }
+        - { driver_value: 0.0,   min: -45.0, max: 95.0 }
+        - { driver_value: 55.0,  min: -45.0, max: 80.0 }
+        - { driver_value: 95.0,  min: -45.0, max: 60.0 }

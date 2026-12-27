@@ -351,7 +351,13 @@
                     "active_above": { "type": "number" },
                     "offset": { "type": "number", "default": 0.0 },
                     "ratio": { "type": "number" },
-                    "tolerance": { "type": "number", "minimum": 0 }
+                    "tolerance": { "type": "number", "minimum": 0 },
+                    "enforce": {
+                      "type": "string",
+                      "enum": ["both", "min_only", "max_only"],
+                      "default": "both",
+                      "description": "Which side(s) of the ratio band are enforced."
+                    }
                   }
                 }
               },

@@ -2,9 +2,15 @@
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
-from anatomy_guard.evaluators.base import clamp, get_joint_axis_value
+from anatomy_guard.evaluators.base import (
+    BOUNDARY_EPS,
+    clamp,
+    get_joint_axis_value,
+    round_inward,
+)
 from anatomy_guard.models import ConstraintSpec, Pose, RuleSet, Violation
 
 
@@ -23,7 +29,7 @@ class KinematicCouplingEvaluator:
         params = constraint.extra_params()
         mode = params["mode"]
         if mode == "ratio":
-            return self._evaluate_ratio(pose, constraint, side_prefix, params)
+            return self._evaluate_ratio(pose, constraint, side_prefix, params, ruleset)
         if mode == "weighted_sum":
             return self._evaluate_weighted_sum(pose, constraint, side_prefix, params)
         raise ValueError(f"Unsupported kinematic_coupling mode: '{mode}'")
@@ -34,6 +40,7 @@ class KinematicCouplingEvaluator:
         constraint: ConstraintSpec,
         side_prefix: str,
         params: dict[str, Any],
+        ruleset: RuleSet,
     ) -> list[Violation]:
         driver_ref: dict[str, str] = params["driver"]
         follower_ref: dict[str, str] = params["follower"]
@@ -56,16 +63,31 @@ class KinematicCouplingEvaluator:
         tolerance = float(params["tolerance"])
 
         expected = (driver_val - offset) * ratio
-        low = expected - tolerance
-        high = expected + tolerance
-        if low <= follower_val <= high:
+        enforce: str = str(params.get("enforce", "both"))
+        low = -math.inf if enforce == "max_only" else expected - tolerance
+        high = math.inf if enforce == "min_only" else expected + tolerance
+        if low - BOUNDARY_EPS <= follower_val <= high + BOUNDARY_EPS:
             return []
 
         follower_joint = (
             f"{side_prefix}{follower_ref['joint']}" if side_prefix else follower_ref["joint"]
         )
         driver_joint = f"{side_prefix}{driver_ref['joint']}" if side_prefix else driver_ref["joint"]
-        suggested = clamp(follower_val, low, high)
+        # Express finite allowed_range clamped to follower hard limits when available
+        base_name = follower_ref["joint"]
+        f_lim = ruleset.joints.get(base_name, None)
+        ax_lim = f_lim.axes.get(follower_ref["axis"]) if f_lim is not None else None
+        disp_low = (
+            ax_lim.hard_min if (math.isinf(low) and ax_lim is not None) else low
+        )
+        disp_high = (
+            ax_lim.hard_max if (math.isinf(high) and ax_lim is not None) else high
+        )
+        if math.isinf(disp_low):
+            disp_low = expected - tolerance
+        if math.isinf(disp_high):
+            disp_high = expected + tolerance
+        suggested = clamp(follower_val, disp_low, disp_high)
 
         return [
             Violation(
@@ -75,8 +97,8 @@ class KinematicCouplingEvaluator:
                 joint=follower_joint,
                 axis=follower_ref["axis"],
                 actual=follower_val,
-                allowed_range=(round(low, 4), round(high, 4)),
-                suggested_value=round(suggested, 4),
+                allowed_range=(round(disp_low, 4), round(disp_high, 4)),
+                suggested_value=round_inward(suggested, disp_low, disp_high),
                 message=(
                     f"{follower_joint}.{follower_ref['axis']} = {follower_val:.2f} deg breaks "
                     f"kinematic ratio with {driver_joint}.{driver_ref['axis']} = "
@@ -115,7 +137,7 @@ class KinematicCouplingEvaluator:
 
         low = float(params["min"])
         high = float(params["max"])
-        if low <= total <= high:
+        if low - BOUNDARY_EPS <= total <= high + BOUNDARY_EPS:
             return []
 
         clamped_total = clamp(total, low, high)
@@ -150,6 +172,12 @@ class KinematicCouplingEvaluator:
         else:
             axis_low, axis_high = low, high
 
+        suggested_value = (
+            round_inward(suggested, axis_low, axis_high)
+            if target_weight != 0.0
+            else round(target_actual, 4)
+        )
+
         return [
             Violation(
                 rule_id=constraint.id,
@@ -159,7 +187,7 @@ class KinematicCouplingEvaluator:
                 axis=target_axis,
                 actual=target_actual,
                 allowed_range=(round(axis_low, 4), round(axis_high, 4)),
-                suggested_value=round(suggested, 4),
+                suggested_value=suggested_value,
                 message=(
                     f"Combined kinematic sum = {total:.2f} deg exceeds allowed range "
                     f"[{low:.2f}, {high:.2f}]. Adjust {target_joint}.{target_axis} "

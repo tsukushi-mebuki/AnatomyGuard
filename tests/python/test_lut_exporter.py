@@ -193,6 +193,60 @@ def test_lut_step_halving_does_not_add_cells() -> None:
         assert _cell_set(half_pron, facing) == _cell_set(coarse, facing)
 
 
+def test_lut_sampled_valid_poses_pass_canonical_validate() -> None:
+    """Verify LUT's fast solver stays consistent with canonical validate()."""
+    from anatomy_guard import validate
+    from anatomy_guard.adapters.lut_exporter import _axis_bounds, _resolve_optimal_scapula
+
+    rs = load_ruleset("human_standard")
+    r_rules = [
+        c.extra_params()
+        for c in rs.constraints
+        if c.enabled
+        and c.type == "kinematic_coupling"
+        and c.extra_params().get("mode") == "ratio"
+        and c.extra_params()["follower"]["joint"] == "scapula"
+    ]
+    t_rules = [
+        c.extra_params()
+        for c in rs.constraints
+        if c.enabled
+        and c.type == "conditional_limit"
+        and c.extra_params()["target"]["joint"] == "scapula"
+    ]
+    up_b = _axis_bounds(rs, "scapula", "upward_rotation", False)
+    ti_b = _axis_bounds(rs, "scapula", "posterior_tilt", False)
+
+    for sf, sa, sr, ef, pr in [
+        (0.0, 90.0, -75.0, 90.0, 0.0),
+        (65.0, 170.0, 30.0, 20.0, 0.0),
+        (140.0, 150.0, 40.0, 10.0, 10.0),
+        (0.0, 0.0, 0.0, 0.0, -72.0),
+    ]:
+        scap = _resolve_optimal_scapula(
+            s_flex=sf,
+            s_abd=sa,
+            up_bounds=up_b,
+            tilt_bounds=ti_b,
+            ratio_rules=r_rules,
+            tilt_cond_rules=t_rules,
+        )
+        assert scap is not None
+        rep = validate(
+            {
+                "schema_version": "0.1.0",
+                "joints": {
+                    "right_scapula": {"upward_rotation": scap[0], "posterior_tilt": scap[1]},
+                    "right_shoulder": {"flexion": sf, "abduction": sa, "axial_rotation": sr},
+                    "right_elbow": {"flexion": ef},
+                    "right_forearm": {"pronation": pr},
+                },
+            },
+            rs,
+        )
+        assert rep.passed is True, f"Parity mismatch for {(sf, sa, sr, ef, pr)}: {rep.violations}"
+
+
 def test_lut_exporter_validates_arguments() -> None:
     rs = load_ruleset("human_standard")
     with pytest.raises(ValueError, match="divisor of 180"):

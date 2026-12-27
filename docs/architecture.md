@@ -51,7 +51,7 @@ overrides:
 See [examples/custom_ruleset_override.yaml](../examples/custom_ruleset_override.yaml).
 
 ### 2. Add New Body-Part Modules (`spec/rules/modules/`)
-Body segments are split into independent YAML modules (starting with `upper_limb.yaml`). Future modules (`lower_limb.yaml`, `spine_neck.yaml`, `hand_fingers.yaml`) can be authored in isolation and merged into `human_standard.yaml` via `includes`.
+Body segments are split into independent YAML modules (`spine_neck.yaml`, `upper_limb.yaml`, `hand.yaml`, `lower_limb.yaml`) merged into `human_standard.yaml` via `includes`. Additional specialized modules (e.g., facial or character-specific layers) can be authored in isolation and included the same way.
 
 ### 3. Plug In Custom Constraint Evaluators (`EvaluatorRegistry`)
 Every dynamic constraint type is handled by a stateless class implementing `ConstraintEvaluator` (`src/anatomy_guard/evaluators/base.py`).

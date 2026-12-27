@@ -50,8 +50,11 @@ At `upper_arm ≈ 90°` (upper arm raised horizontally outward) with the aligned
 | Profile | `back` (back of hand facing camera) | `palm` (palm facing camera) | Valid Cells (`palm / back / edge`) |
 | :--- | :--- | :--- | :--- |
 | `human_standard` | `[-180, 180]` (all angles reachable) | `[-180, -20], [10, 180]` (blocks `-20°..+10°`) | `1025 / 1078 / 1137` |
+| `anime_stylized` | `[-180, 180]` | `[-180, -10], [0, 180]` (blocks `-10°..0°`; `0°..10°` requires large out-of-plane swing) | `1083 / 1104 / 1154` |
 
 Each valid cell also records `min_out_of_plane_deg[facing][uBin][fBin]` — the minimum angle `asin(|upper_arm.x| / upper_len)` in degrees `[0, 90]` by which the upper arm must swing forward/backward out of the frontal plane to reach that 2D posture (`0.0` = achievable completely flat in the frontal plane).
+
+> **Scope note**: The default 2D arm sweep samples `elbow.flexion >= 0°` (skipping hyperextension `[-10°, 0°)`) and keeps `shoulder.horizontal_adduction = 0°` (cross-chest swings are covered by `flexion` + negative `abduction`).
 
 ---
 

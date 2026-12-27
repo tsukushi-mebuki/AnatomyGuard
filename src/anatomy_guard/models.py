@@ -31,14 +31,18 @@ class AxisLimit(BaseModel):
     def _validate_bounds(self) -> AxisLimit:
         if self.hard_min > self.hard_max:
             raise ValueError(f"hard_min ({self.hard_min}) must be <= hard_max ({self.hard_max})")
-        if (
-            self.comfort_min is not None
-            and self.comfort_max is not None
-            and self.comfort_min > self.comfort_max
-        ):
-            raise ValueError(
-                f"comfort_min ({self.comfort_min}) must be <= comfort_max ({self.comfort_max})"
-            )
+        if (self.comfort_min is None) != (self.comfort_max is None):
+            raise ValueError("comfort_min and comfort_max must either both be set or both be None")
+        if self.comfort_min is not None and self.comfort_max is not None:
+            if self.comfort_min > self.comfort_max:
+                raise ValueError(
+                    f"comfort_min ({self.comfort_min}) must be <= comfort_max ({self.comfort_max})"
+                )
+            if self.comfort_min < self.hard_min or self.comfort_max > self.hard_max:
+                raise ValueError(
+                    f"comfort range [{self.comfort_min}, {self.comfort_max}] must lie within "
+                    f"hard range [{self.hard_min}, {self.hard_max}]"
+                )
         return self
 
 
@@ -96,7 +100,7 @@ class RuleSet(BaseModel):
 class Pose(BaseModel):
     """Tool-agnostic joint angle pose input."""
 
-    model_config = ConfigDict(frozen=True)
+    model_config = ConfigDict(frozen=True, allow_inf_nan=False)
 
     schema_version: str = SCHEMA_VERSION
     pose_id: str | None = None

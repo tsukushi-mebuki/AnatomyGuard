@@ -20,7 +20,7 @@ import yaml
 
 from anatomy_guard.engine import validate
 from anatomy_guard.evaluators import EvaluatorRegistry, default_registry
-from anatomy_guard.loader import find_spec_dir, load_ruleset
+from anatomy_guard.loader import find_spec_dir, load_ruleset, validate_ruleset_semantics
 from anatomy_guard.models import SCHEMA_VERSION, RuleSet
 
 _RULESET_ID_RE = re.compile(r"^[a-z][a-z0-9_-]*$")
@@ -109,6 +109,7 @@ class MCPAnatomyService:
                 else "custom"
             )
             ruleset = load_ruleset(path, allowed_roots=self._allowed_roots)
+            sem_errors = validate_ruleset_semantics(ruleset)
             entries.append(
                 {
                     "id": ruleset.id,
@@ -117,6 +118,7 @@ class MCPAnatomyService:
                     "schema_version": ruleset.schema_version,
                     "units": ruleset.units,
                     "source": source,
+                    "self_contained": len(sem_errors) == 0,
                     "joint_count": len(ruleset.joints),
                     "constraint_count": len(ruleset.constraints),
                 }

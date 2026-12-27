@@ -3,6 +3,20 @@
 All notable changes to AnatomyGuard will be documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- **Eliminated rounding non-convergence in self-correction loop**: Added shared `BOUNDARY_EPS = 1e-4` and `round_inward()` across evaluators and `engine.py`, preventing `round(..., 4)` from pushing clamped `suggested_value` outside exact bounds (previously caused 396/500 random poses to loop).
+- **Intersected conflicting rule intervals in `engine.py`**: Replaced blind last-write-wins overwrite when building `suggested_pose` with interval intersection bounded by the target axis's hard/comfort limits.
+- **Resolved scapulohumeral rhythm conflict (`upper_limb.yaml`, `kinematic_coupling.py`, `ruleset.schema.json`, `lut_exporter.py`)**: Added `enforce: "both" | "min_only" | "max_only"` for `ratio` constraints and applied `min_only` to abduction/flexion scapulohumeral rhythms, eliminating 39/2,208 empty `(flex, abd)` slices.
+- **Tightened input validation (`models.py`, `hard_limit.py`)**: Rejected `NaN` / `Infinity` in `Pose` (`allow_inf_nan=False`), validated `comfort` bounds lie within `hard` bounds, and emitted `unknown_joint` / `unknown_axis` warnings when a pose references undefined joints or axes on a non-empty ruleset.
+- **Fixed `anime_stylized` wrist override mismatch & `polygon_envelope` fallback**: Extended `wrist_dtm_envelope` and `tenodesis_wrist_*_mcp` overrides in `anime_stylized.yaml` to match `wrist.flexion` (`[-85, 95]`), and clamped `x`/`y` cleanly to polygon bounds under `y_only`/`x_only` strategies.
+- **Removed `when_driver_range` boundary discontinuities & hardcoded `self_collision` escape bounds**: Connected `scapular_posterior_tilt_overhead`, `shoulder_extension_limits_rotation`, `rectus_femoris_hip_extension_limits_knee`, and `hip_deep_flexion_fai_internal_rotation` smoothly to target hard limits, added `-45°` breakpoint on `shoulder_impingement_internal_rotation`, and read escape search bounds dynamically from `ruleset.joints`.
+
+### Added
+- **Semantic ruleset validation (`validate_ruleset_semantics`)**: Added referential, reference-code, breakpoint-ordering, and hard-bound checks into `anatomy-guard validate-spec` and exposed `self_contained` on MCP `list_rulesets()`.
+- **Consistency regression test suite (`tests/python/test_consistency.py`)**: Covers semantic checks, `NaN`/typo hygiene, rhythm solvability, `anime_stylized` wrist consistency, and zero-rounding-failure fuzzing; added LUT-vs-`validate()` parity check in `test_lut_exporter.py`.
+
 ## [0.2.3] - 2026-12-27
 
 ### Fixed

@@ -30,6 +30,16 @@ Symmetric joints are defined once in YAML with `bilateral: true` (e.g., `shoulde
 
 Sign conventions are **anatomically mirrored** so that the same numerical range applies identically to both left and right sides (e.g., `+90°` `abduction` always lifts the arm away from the torso on both left and right).
 
+### 2.1. 3D Thorax Frame (FK, Self-Collision & 2D LUT)
+
+Spatial evaluators (`self_collision.py`) and the 2D arm LUT exporter (`lut_exporter.py`) use a right-handed thorax-centered coordinate frame (meters):
+
+* **`+X`**: Anterior (forward, toward a front-facing camera)
+* **`+Y`**: Superior (up)
+* **`+Z`**: Lateral right (mirrored across `Z` for the left arm)
+* **Neutral hand frame (`0°`)**: Thumb points forward (`+X`), right palm normal faces medially (`-Z`), left palm normal faces medially (`+Z`).
+* **Parameterization note on `dof: 3`**: `scapula` and `shoulder` declare `dof: 3` (their anatomical degrees of freedom) while offering 4 unlocked convenience axes (`elevation / protraction / upward_rotation / posterior_tilt` and `flexion / abduction / horizontal_adduction / axial_rotation`) for compatibility with diverse rigging conventions.
+
 ---
 
 ## 3. Upper Limb Axis Definitions (Clinical Reference Grade)

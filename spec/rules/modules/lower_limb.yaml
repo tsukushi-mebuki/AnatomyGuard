@@ -190,7 +190,7 @@ constraints:
     breakpoints:
       - { driver_value: -25.0, min: -5.0, max: 100.0 }
       - { driver_value: -15.0, min: -5.0, max: 115.0 }
-      - { driver_value: 0.0,   min: -5.0, max: 145.0 }
+      - { driver_value: 0.0,   min: -5.0, max: 150.0 }
     references: ["BIART"]
     description: "Hip extension restricts maximal knee flexion due to biarticular rectus femoris tension."
     rationale: >
@@ -225,7 +225,7 @@ constraints:
     target: { joint: "hip", axis: "axial_rotation" }
     when_driver_range: [85.0, 135.0]
     breakpoints:
-      - { driver_value: 85.0,  min: -45.0, max: 55.0 }
+      - { driver_value: 85.0,  min: -50.0, max: 55.0 }
       - { driver_value: 110.0, min: -25.0, max: 55.0 }
       - { driver_value: 135.0, min: -10.0, max: 55.0 }
     references: ["JOA-2022", "ISB-2002"]

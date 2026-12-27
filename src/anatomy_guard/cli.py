@@ -13,7 +13,7 @@ import jsonschema
 import yaml
 
 from anatomy_guard.engine import validate
-from anatomy_guard.loader import find_spec_dir, load_ruleset
+from anatomy_guard.loader import find_spec_dir, load_ruleset, validate_ruleset_semantics
 
 
 def _expand_paths(patterns: list[str]) -> list[Path]:
@@ -102,8 +102,19 @@ def _cmd_validate_spec(_args: argparse.Namespace) -> int:
             print(f"[FAIL] {rf}")
             for err in errs:
                 print(f"  - {err.message}")
-        else:
-            print(f"[PASS] {rf}")
+            continue
+        # Run semantic checks on standalone rulesets and presets (modules like `hand.yaml`
+        # may reference joints defined in sibling modules such as `wrist` in `upper_limb.yaml`).
+        if rf.parent.name != "modules":
+            rs = load_ruleset(rf)
+            sem_errs = validate_ruleset_semantics(rs)
+            if sem_errs:
+                errors_found = True
+                print(f"[FAIL] {rf} (semantic)")
+                for msg in sem_errs:
+                    print(f"  - {msg}")
+                continue
+        print(f"[PASS] {rf}")
 
     return 1 if errors_found else 0
 

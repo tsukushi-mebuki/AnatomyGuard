@@ -2,10 +2,26 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Iterable
 from typing import Protocol, runtime_checkable
 
 from anatomy_guard.models import ConstraintSpec, Pose, RuleSet, Violation
+
+BOUNDARY_EPS = 1e-4
+
+
+def round_inward(value: float, low: float, high: float, ndigits: int = 4) -> float:
+    """Round `value` to `ndigits` without stepping outside [low, high]."""
+    scale = 10**ndigits
+    rounded = round(value, ndigits)
+    if low - 1e-12 <= rounded <= high + 1e-12:
+        return rounded
+    lo_ceil = math.ceil((low - 1e-12) * scale) / scale
+    hi_floor = math.floor((high + 1e-12) * scale) / scale
+    if lo_ceil <= hi_floor:
+        return max(lo_ceil, min(hi_floor, rounded))
+    return (low + high) * 0.5
 
 
 @runtime_checkable

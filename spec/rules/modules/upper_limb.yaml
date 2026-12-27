@@ -210,8 +210,9 @@ constraints:
     offset: 0.0
     ratio: 0.3333
     tolerance: 15.0
+    enforce: "min_only"
     references: ["SHR-LM"]
-    description: "Scapular upward rotation must accompany shoulder abduction past the 30 deg setting phase (~1:3 ratio)."
+    description: "Scapular upward rotation must accompany shoulder abduction past the 30 deg setting phase (~1:3 minimum)."
     rationale: >
       By the scapulohumeral rhythm (2:1 glenohumeral-to-scapulothoracic ratio after
       the 0-30 deg abduction setting phase), raising the arm sideways without scapular
@@ -232,8 +233,9 @@ constraints:
     offset: 0.0
     ratio: 0.30
     tolerance: 18.0
+    enforce: "min_only"
     references: ["SHR-LM"]
-    description: "Scapular upward rotation must accompany forward shoulder flexion past the 60 deg setting phase."
+    description: "Scapular upward rotation must accompany forward shoulder flexion past the 60 deg setting phase (minimum)."
     rationale: >
       During sagittal-plane forward flexion, the setting phase extends up to ~60 deg,
       after which scapular upward rotation contributes substantially to overhead reach.
@@ -251,9 +253,9 @@ constraints:
       axis: "posterior_tilt"
     when_driver_range: [100.0, 180.0]
     breakpoints:
-      - { driver_value: 100.0, min: -5.0, max: 35.0 }
-      - { driver_value: 140.0, min: 5.0,  max: 35.0 }
-      - { driver_value: 180.0, min: 12.0, max: 35.0 }
+      - { driver_value: 100.0, min: -15.0, max: 35.0 }
+      - { driver_value: 140.0, min: 5.0,   max: 35.0 }
+      - { driver_value: 180.0, min: 12.0,  max: 35.0 }
     references: ["SHR-LM"]
     description: "Overhead arm elevation (>100 deg) requires posterior scapular tilting to clear the acromion."
     rationale: >
@@ -272,6 +274,7 @@ constraints:
       joint: "shoulder"
       axis: "axial_rotation"
     breakpoints:
+      - { driver_value: -45.0, min: -85.0, max: 70.0 }
       - { driver_value: 0.0,   min: -85.0, max: 70.0 }
       - { driver_value: 90.0,  min: -75.0, max: 95.0 }
       - { driver_value: 135.0, min: -30.0, max: 95.0 }
@@ -295,11 +298,11 @@ constraints:
     target:
       joint: "shoulder"
       axis: "axial_rotation"
-    when_driver_range: [-60.0, -5.0]
+    when_driver_range: [-55.0, 0.0]
     breakpoints:
       - { driver_value: -55.0, min: -35.0, max: 25.0 }
       - { driver_value: -30.0, min: -55.0, max: 45.0 }
-      - { driver_value: -5.0,  min: -85.0, max: 70.0 }
+      - { driver_value: 0.0,   min: -90.0, max: 95.0 }
     references: ["JOA-2022", "AB-2015"]
     description: "Extending the arm behind the torso progressively narrows humeral axial rotation."
     rationale: >

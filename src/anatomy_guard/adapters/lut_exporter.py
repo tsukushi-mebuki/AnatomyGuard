@@ -178,12 +178,15 @@ def _resolve_optimal_scapula(
             continue
         expected = (driver_val - float(params.get("offset", 0.0))) * float(params["ratio"])
         tol = float(params["tolerance"])
+        enforce = str(params.get("enforce", "both"))
+        eff_lo = -math.inf if enforce == "max_only" else expected - tol
+        eff_hi = math.inf if enforce == "min_only" else expected + tol
         if params["follower"]["axis"] == "upward_rotation":
-            up_lo = max(up_lo, expected - tol)
-            up_hi = min(up_hi, expected + tol)
+            up_lo = max(up_lo, eff_lo)
+            up_hi = min(up_hi, eff_hi)
         elif params["follower"]["axis"] == "posterior_tilt":
-            tilt_lo = max(tilt_lo, expected - tol)
-            tilt_hi = min(tilt_hi, expected + tol)
+            tilt_lo = max(tilt_lo, eff_lo)
+            tilt_hi = min(tilt_hi, eff_hi)
 
     for params in tilt_cond_rules:
         dkey = f"{params['driver']['joint']}.{params['driver']['axis']}"

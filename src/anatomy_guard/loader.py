@@ -216,3 +216,132 @@ def load_ruleset(
         joints=joints,
         constraints=constraints,
     )
+
+
+def _check_joint_axis_ref(
+    ruleset: RuleSet, joint: str, axis: str, label: str, errors: list[str]
+) -> None:
+    jdef = ruleset.joints.get(joint)
+    if jdef is None:
+        errors.append(f"{label}: unknown joint '{joint}'")
+    elif axis not in jdef.axes:
+        errors.append(f"{label}: unknown axis '{axis}' on joint '{joint}'")
+
+
+def validate_ruleset_semantics(ruleset: RuleSet) -> list[str]:
+    """Validate internal referential and numerical consistency of a resolved RuleSet."""
+    errors: list[str] = []
+
+    for joint_name, jdef in ruleset.joints.items():
+        if jdef.parent is not None and jdef.parent not in ruleset.joints:
+            errors.append(f"joint '{joint_name}': unknown parent '{jdef.parent}'")
+        for ref_code in jdef.references:
+            if ref_code not in ruleset.references:
+                errors.append(f"joint '{joint_name}': unknown reference '{ref_code}'")
+        for axis_name, ax in jdef.axes.items():
+            for ref_code in ax.references:
+                if ref_code not in ruleset.references:
+                    errors.append(
+                        f"axis '{joint_name}.{axis_name}': unknown reference '{ref_code}'"
+                    )
+
+    for c in ruleset.constraints:
+        params = c.extra_params()
+        for ref_code in c.references:
+            if ref_code not in ruleset.references:
+                errors.append(f"constraint '{c.id}': unknown reference '{ref_code}'")
+
+        if c.type == "conditional_limit":
+            driver = params.get("driver", {})
+            target = params.get("target", {})
+            _check_joint_axis_ref(
+                ruleset, driver["joint"], driver["axis"], f"constraint '{c.id}' driver", errors
+            )
+            _check_joint_axis_ref(
+                ruleset, target["joint"], target["axis"], f"constraint '{c.id}' target", errors
+            )
+            bps = params.get("breakpoints", [])
+            dvals = [float(b["driver_value"]) for b in bps]
+            if dvals != sorted(dvals):
+                errors.append(f"constraint '{c.id}': breakpoints driver_value not sorted")
+            if len(set(dvals)) != len(dvals):
+                errors.append(f"constraint '{c.id}': duplicate driver_value in breakpoints")
+            t_jdef = ruleset.joints.get(target["joint"])
+            t_lim = t_jdef.axes.get(target["axis"]) if t_jdef else None
+            for b in bps:
+                lo, hi = float(b["min"]), float(b["max"])
+                if lo > hi:
+                    errors.append(
+                        f"constraint '{c.id}': breakpoint min ({lo}) > max ({hi})"
+                    )
+                if t_lim is not None and (lo < t_lim.hard_min - 1e-6 or hi > t_lim.hard_max + 1e-6):
+                    errors.append(
+                        f"constraint '{c.id}': breakpoint [{lo}, {hi}] exceeds "
+                        f"{target['joint']}.{target['axis']} hard "
+                        f"[{t_lim.hard_min}, {t_lim.hard_max}]"
+                    )
+        elif c.type == "kinematic_coupling":
+            mode = params.get("mode")
+            if mode == "ratio":
+                drv = params["driver"]
+                flw = params["follower"]
+                _check_joint_axis_ref(
+                    ruleset, drv["joint"], drv["axis"], f"constraint '{c.id}' driver", errors
+                )
+                _check_joint_axis_ref(
+                    ruleset, flw["joint"], flw["axis"], f"constraint '{c.id}' follower", errors
+                )
+            elif mode == "weighted_sum":
+                for term in params.get("terms", []):
+                    _check_joint_axis_ref(
+                        ruleset, term["joint"], term["axis"], f"constraint '{c.id}' term", errors
+                    )
+                for cond in params.get("conditions", []) or []:
+                    _check_joint_axis_ref(
+                        ruleset,
+                        cond["joint"],
+                        cond["axis"],
+                        f"constraint '{c.id}' condition",
+                        errors,
+                    )
+                if "clamp_target" in params:
+                    ct = params["clamp_target"]
+                    _check_joint_axis_ref(
+                        ruleset,
+                        ct["joint"],
+                        ct["axis"],
+                        f"constraint '{c.id}' clamp_target",
+                        errors,
+                    )
+        elif c.type == "polygon_envelope":
+            xr = params["x_axis"]
+            yr = params["y_axis"]
+            _check_joint_axis_ref(
+                ruleset, xr["joint"], xr["axis"], f"constraint '{c.id}' x_axis", errors
+            )
+            _check_joint_axis_ref(
+                ruleset, yr["joint"], yr["axis"], f"constraint '{c.id}' y_axis", errors
+            )
+            verts = params.get("vertices", [])
+            xs = [float(v[0]) for v in verts]
+            ys = [float(v[1]) for v in verts]
+            x_jdef = ruleset.joints.get(xr["joint"])
+            y_jdef = ruleset.joints.get(yr["joint"])
+            x_lim = x_jdef.axes.get(xr["axis"]) if x_jdef else None
+            y_lim = y_jdef.axes.get(yr["axis"]) if y_jdef else None
+            if x_lim is not None and (
+                min(xs) < x_lim.hard_min - 1e-6 or max(xs) > x_lim.hard_max + 1e-6
+            ):
+                errors.append(
+                    f"constraint '{c.id}': polygon X [{min(xs)}, {max(xs)}] exceeds "
+                    f"{xr['joint']}.{xr['axis']} hard [{x_lim.hard_min}, {x_lim.hard_max}]"
+                )
+            if y_lim is not None and (
+                min(ys) < y_lim.hard_min - 1e-6 or max(ys) > y_lim.hard_max + 1e-6
+            ):
+                errors.append(
+                    f"constraint '{c.id}': polygon Y [{min(ys)}, {max(ys)}] exceeds "
+                    f"{yr['joint']}.{yr['axis']} hard [{y_lim.hard_min}, {y_lim.hard_max}]"
+                )
+
+    return errors

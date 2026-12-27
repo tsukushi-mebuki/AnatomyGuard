@@ -5,10 +5,10 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from anatomy_guard.evaluators.base import get_joint_axis_value
+from anatomy_guard.evaluators.base import BOUNDARY_EPS, get_joint_axis_value, round_inward
 from anatomy_guard.models import ConstraintSpec, Pose, RuleSet, Violation
 
-_BOUNDARY_EPS = 1e-4
+_BOUNDARY_EPS = BOUNDARY_EPS
 
 
 def _closest_point_on_segment(
@@ -142,21 +142,24 @@ class PolygonEnvelopeEvaluator:
         x_joint = f"{side_prefix}{x_ref['joint']}" if side_prefix else x_ref["joint"]
         y_joint = f"{side_prefix}{y_ref['joint']}" if side_prefix else y_ref["joint"]
 
+        xs = [v[0] for v in vertices]
+        ys = [v[1] for v in vertices]
+
         # Determine target corrected point (sx, sy)
         sx, sy = _nearest_point_on_polygon(x_val, y_val, vertices)
         if strategy == "y_only":
-            y_bounds = _vertical_slice_bounds(x_val, vertices)
+            clamped_x = max(min(xs), min(max(xs), x_val))
+            y_bounds = _vertical_slice_bounds(clamped_x, vertices)
             if y_bounds is not None:
-                sx = x_val
+                sx = clamped_x
                 sy = max(y_bounds[0], min(y_bounds[1], y_val))
         elif strategy == "x_only":
-            x_bounds = _horizontal_slice_bounds(y_val, vertices)
+            clamped_y = max(min(ys), min(max(ys), y_val))
+            x_bounds = _horizontal_slice_bounds(clamped_y, vertices)
             if x_bounds is not None:
-                sy = y_val
+                sy = clamped_y
                 sx = max(x_bounds[0], min(x_bounds[1], x_val))
 
-        xs = [v[0] for v in vertices]
-        ys = [v[1] for v in vertices]
         x_slice = _horizontal_slice_bounds(sy, vertices) or (min(xs), max(xs))
         y_slice = _vertical_slice_bounds(sx, vertices) or (min(ys), max(ys))
 
@@ -173,7 +176,7 @@ class PolygonEnvelopeEvaluator:
                     axis=x_ref["axis"],
                     actual=x_val,
                     allowed_range=(round(x_slice[0], 4), round(x_slice[1], 4)),
-                    suggested_value=round(sx, 4),
+                    suggested_value=round_inward(sx, x_slice[0], x_slice[1]),
                     message=(
                         f"({x_joint}.{x_ref['axis']}={x_val:.2f}, "
                         f"{y_joint}.{y_ref['axis']}={y_val:.2f}) falls outside the "
@@ -194,7 +197,7 @@ class PolygonEnvelopeEvaluator:
                     axis=y_ref["axis"],
                     actual=y_val,
                     allowed_range=(round(y_slice[0], 4), round(y_slice[1], 4)),
-                    suggested_value=round(sy, 4),
+                    suggested_value=round_inward(sy, y_slice[0], y_slice[1]),
                     message=(
                         f"({x_joint}.{x_ref['axis']}={x_val:.2f}, "
                         f"{y_joint}.{y_ref['axis']}={y_val:.2f}) falls outside the "

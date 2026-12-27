@@ -4,7 +4,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from anatomy_guard.evaluators.base import clamp, get_joint_axis_value
+from anatomy_guard.evaluators.base import (
+    BOUNDARY_EPS,
+    clamp,
+    get_joint_axis_value,
+    round_inward,
+)
 from anatomy_guard.models import ConstraintSpec, Pose, RuleSet, Violation
 
 
@@ -64,7 +69,7 @@ class ConditionalLimitEvaluator:
             return []
 
         dyn_min, dyn_max = _interpolate_bounds(driver_val, breakpoints)
-        if dyn_min <= target_val <= dyn_max:
+        if dyn_min - BOUNDARY_EPS <= target_val <= dyn_max + BOUNDARY_EPS:
             return []
 
         target_joint = f"{side_prefix}{target_ref['joint']}" if side_prefix else target_ref["joint"]
@@ -80,7 +85,7 @@ class ConditionalLimitEvaluator:
                 axis=target_ref["axis"],
                 actual=target_val,
                 allowed_range=(round(dyn_min, 4), round(dyn_max, 4)),
-                suggested_value=round(suggested, 4),
+                suggested_value=round_inward(suggested, dyn_min, dyn_max),
                 message=(
                     f"{target_joint}.{target_ref['axis']} = {target_val:.2f} deg is outside "
                     f"conditional limit [{dyn_min:.2f}, {dyn_max:.2f}] when "

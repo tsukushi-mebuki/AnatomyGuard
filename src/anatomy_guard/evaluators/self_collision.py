@@ -332,6 +332,7 @@ class SelfCollisionEvaluator:
 
         seg_name, obs_name, penetration = collision
         fix_joint_base, fix_axis, fix_actual, fix_suggested, fix_range = self._find_minimal_escape(
+            ruleset=ruleset,
             side_sign=side_sign,
             shoulder_origin=shoulder_origin,
             upper_len=upper_len,
@@ -382,6 +383,7 @@ class SelfCollisionEvaluator:
     def _find_minimal_escape(
         self,
         *,
+        ruleset: RuleSet,
         side_sign: float,
         shoulder_origin: Vec3,
         upper_len: float,
@@ -424,26 +426,43 @@ class SelfCollisionEvaluator:
                 is None
             )
 
+        def _axis_bound(joint_base: str, axis_name: str, use_max: bool, fallback: float) -> float:
+            jdef = ruleset.joints.get(joint_base)
+            if jdef is None or axis_name not in jdef.axes:
+                return fallback
+            lim = jdef.axes[axis_name]
+            return lim.hard_max if use_max else lim.hard_min
+
         # Ordered candidate adjustments: (angle_key, joint_base, axis_name, step_dir, bound)
         candidates: list[tuple[str, str, str, float, float]]
         if seg_name == "upper_arm":
             candidates = [
-                ("abduction", "shoulder", "abduction", +1.0, 180.0),
-                ("flexion", "shoulder", "flexion", +1.0, 180.0),
-                ("horizontal_adduction", "shoulder", "horizontal_adduction", -1.0, -40.0),
+                ("abduction", "shoulder", "abduction", +1.0,
+                 _axis_bound("shoulder", "abduction", True, 180.0)),
+                ("flexion", "shoulder", "flexion", +1.0,
+                 _axis_bound("shoulder", "flexion", True, 180.0)),
+                ("horizontal_adduction", "shoulder", "horizontal_adduction", -1.0,
+                 _axis_bound("shoulder", "horizontal_adduction", False, -40.0)),
             ]
         elif obs_name == "head":
             candidates = [
-                ("elbow_flexion", "elbow", "flexion", -1.0, 0.0),
-                ("axial_rotation", "shoulder", "axial_rotation", -1.0, -10.0),
-                ("abduction", "shoulder", "abduction", -1.0, 0.0),
+                ("elbow_flexion", "elbow", "flexion", -1.0,
+                 max(0.0, _axis_bound("elbow", "flexion", False, 0.0))),
+                ("axial_rotation", "shoulder", "axial_rotation", -1.0,
+                 max(-10.0, _axis_bound("shoulder", "axial_rotation", False, -10.0))),
+                ("abduction", "shoulder", "abduction", -1.0,
+                 max(0.0, _axis_bound("shoulder", "abduction", False, 0.0))),
             ]
         else:
             candidates = [
-                ("axial_rotation", "shoulder", "axial_rotation", +1.0, 70.0),
-                ("abduction", "shoulder", "abduction", +1.0, 180.0),
-                ("elbow_flexion", "elbow", "flexion", -1.0, 0.0),
-                ("flexion", "shoulder", "flexion", +1.0, 180.0),
+                ("axial_rotation", "shoulder", "axial_rotation", +1.0,
+                 min(70.0, _axis_bound("shoulder", "axial_rotation", True, 70.0))),
+                ("abduction", "shoulder", "abduction", +1.0,
+                 _axis_bound("shoulder", "abduction", True, 180.0)),
+                ("elbow_flexion", "elbow", "flexion", -1.0,
+                 max(0.0, _axis_bound("elbow", "flexion", False, 0.0))),
+                ("flexion", "shoulder", "flexion", +1.0,
+                 _axis_bound("shoulder", "flexion", True, 180.0)),
             ]
 
         # Prefer axes that were explicitly provided in the input pose
