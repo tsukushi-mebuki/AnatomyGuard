@@ -123,6 +123,27 @@ def _classify_facing(palm_x: float, palm_threshold: float) -> str:
     return "edge"
 
 
+_UPPER_FACINGS = ("front", "outer", "inner", "back")
+_HAND_FACINGS = ("palm", "back", "edge")
+
+
+def _classify_upper_facing(
+    fwd: tuple[float, float, float],
+    u_out_dir: float,
+    u_up_dir: float,
+    threshold: float,
+) -> str:
+    """Classify which way the inner elbow (`fwd`) faces: front, back, outer, or inner."""
+    if fwd[0] >= threshold:
+        return "front"
+    if fwd[0] <= -threshold:
+        return "back"
+    # Project onto 2D external-rotation axis (-u_up, u_out) in (outward, up) plane.
+    # Positive = external rotation ("outer"), negative = internal rotation ("inner").
+    ext_comp = (-u_up_dir) * fwd[2] + u_out_dir * fwd[1]
+    return "outer" if ext_comp >= 0.0 else "inner"
+
+
 def _extract_collision_spec(ruleset: RuleSet, strict: bool) -> _CollisionSpec | None:
     for c in ruleset.constraints:
         if not c.enabled or c.type != "self_collision":
@@ -294,15 +315,13 @@ def export_2d_arm_lut(
     pron_grid = _aligned_grid(f_pro_b.low, f_pro_b.high, pronation_step_deg)
 
     # Collect valid forearm bins and minimum upper-arm out-of-plane swing angle (deg)
-    bins_by_facing: dict[str, dict[int, set[int]]] = {
-        "palm": {},
-        "back": {},
-        "edge": {},
+    bins_by_facing: dict[str, dict[int, set[int]]] = {f: {} for f in _HAND_FACINGS}
+    min_oop_by_facing: dict[str, dict[int, dict[int, float]]] = {f: {} for f in _HAND_FACINGS}
+    bins_by_upper: dict[str, dict[str, dict[int, set[int]]]] = {
+        uf: {hf: {} for hf in _HAND_FACINGS} for uf in _UPPER_FACINGS
     }
-    min_oop_by_facing: dict[str, dict[int, dict[int, float]]] = {
-        "palm": {},
-        "back": {},
-        "edge": {},
+    min_oop_by_upper: dict[str, dict[str, dict[int, dict[int, float]]]] = {
+        uf: {hf: {} for hf in _HAND_FACINGS} for uf in _UPPER_FACINGS
     }
 
     origin = collision_spec.shoulder_origin if collision_spec else (0.0, 0.42, 0.19)
@@ -359,11 +378,13 @@ def export_2d_arm_lut(
                 elbow_flexion=0.0,
             )
             u_dx = p_el0[0] - p_sh0[0]
-            u_angle, u_proj = _project_2d_angle_deg(
-                u_dx, p_el0[1] - p_sh0[1], p_el0[2] - p_sh0[2], side_sign=1.0
-            )
+            u_dy = p_el0[1] - p_sh0[1]
+            u_dz = p_el0[2] - p_sh0[2]
+            u_angle, u_proj = _project_2d_angle_deg(u_dx, u_dy, u_dz, side_sign=1.0)
             if u_proj < u_len * min_projected_len:
                 continue
+            u_out_dir = u_dz / u_proj
+            u_up_dir = u_dy / u_proj
             u_bin = _bin_angle(u_angle, bin_size_deg)
             out_of_plane_deg = math.degrees(math.asin(min(1.0, abs(u_dx) / u_len)))
 
@@ -524,6 +545,16 @@ def export_2d_arm_lut(
 
                     # Inline palm.x rotation around unit f_dir for speed
                     px0, py0, pz0 = palm0
+                    # Upper-arm inner-elbow (`fwd`) direction: down x palm0
+                    dn_x, dn_y, dn_z = u_dx / u_len, u_dy / u_len, u_dz / u_len
+                    upper_fwd = (
+                        dn_y * pz0 - dn_z * py0,
+                        dn_z * px0 - dn_x * pz0,
+                        dn_x * py0 - dn_y * px0,
+                    )
+                    u_facing = _classify_upper_facing(
+                        upper_fwd, u_out_dir, u_up_dir, palm_threshold
+                    )
                     fx, fy, fz = f_dir
                     k_dot_p = fx * px0 + fy * py0 + fz * pz0
                     k_cross_p_x = fy * pz0 - fz * py0
@@ -538,13 +569,19 @@ def export_2d_arm_lut(
                         prev_oop = oop_u.get(f_bin)
                         if prev_oop is None or out_of_plane_deg < prev_oop:
                             oop_u[f_bin] = out_of_plane_deg
+
+                        bins_by_upper[u_facing][facing].setdefault(u_bin, set()).add(f_bin)
+                        oop_uf = min_oop_by_upper[u_facing][facing].setdefault(u_bin, {})
+                        prev_oop_uf = oop_uf.get(f_bin)
+                        if prev_oop_uf is None or out_of_plane_deg < prev_oop_uf:
+                            oop_uf[f_bin] = out_of_plane_deg
                         valid_full_samples += 1
 
     # Serialize sorted merged [lo, hi] intervals and min out-of-plane swing angles
     allowed_forearm_ranges: dict[str, dict[str, list[list[int]]]] = {}
     min_out_of_plane_deg: dict[str, dict[str, dict[str, float]]] = {}
     cell_counts: dict[str, int] = {}
-    for facing in ("palm", "back", "edge"):
+    for facing in _HAND_FACINGS:
         upper_map = bins_by_facing[facing]
         allowed_forearm_ranges[facing] = {
             str(u_bin): _merge_bins_to_intervals(f_bins, bin_size_deg)
@@ -560,6 +597,26 @@ def export_2d_arm_lut(
         }
         cell_counts[facing] = sum(len(f_bins) for f_bins in upper_map.values())
 
+    allowed_by_upper: dict[str, dict[str, dict[str, list[list[int]]]]] = {}
+    min_oop_by_upper_out: dict[str, dict[str, dict[str, dict[str, float]]]] = {}
+    for uf in _UPPER_FACINGS:
+        allowed_by_upper[uf] = {}
+        min_oop_by_upper_out[uf] = {}
+        for facing in _HAND_FACINGS:
+            upper_map = bins_by_upper[uf][facing]
+            allowed_by_upper[uf][facing] = {
+                str(u_bin): _merge_bins_to_intervals(f_bins, bin_size_deg)
+                for u_bin, f_bins in sorted(upper_map.items())
+            }
+            oop_map = min_oop_by_upper[uf][facing]
+            min_oop_by_upper_out[uf][facing] = {
+                str(u_bin): {
+                    str(f_bin): round(val, 1)
+                    for f_bin, val in sorted(f_map.items())
+                }
+                for u_bin, f_map in sorted(oop_map.items())
+            }
+
     return {
         "schema_version": ruleset.schema_version,
         "ruleset_id": ruleset.id,
@@ -569,6 +626,7 @@ def export_2d_arm_lut(
         "bin_size_deg": bin_size_deg,
         "palm_threshold": palm_threshold,
         "min_projected_len": min_projected_len,
+        "upper_facing_values": list(_UPPER_FACINGS),
         "angle_convention": {
             "projection": "front orthographic (+X camera looking toward -X, +Y up)",
             "side_symmetry": (
@@ -583,6 +641,11 @@ def export_2d_arm_lut(
             "hand_facing": (
                 "palm (palm.x >= threshold), back (palm.x <= -threshold), edge (otherwise)"
             ),
+            "upper_facing": (
+                "optional inner-elbow direction: front (fwd.x >= threshold), "
+                "back (fwd.x <= -threshold), outer (external rotation side), "
+                "inner (internal rotation side); omit or use 'any' to allow all orientations"
+            ),
             "min_out_of_plane_deg": (
                 "minimum asin(|upper_arm.x| / upper_len) in degrees [0, 90] required to reach "
                 "each (facing, u_bin, f_bin) cell; 0 means achievable flat in the frontal plane"
@@ -591,8 +654,8 @@ def export_2d_arm_lut(
                 "u_bin = floor(upper_arm_angle_deg / bin_size_deg) * bin_size_deg; "
                 "f_bin = floor(forearm_angle_deg / bin_size_deg) * bin_size_deg; "
                 "valid if any [lo, hi] in allowed_forearm_ranges[facing][u_bin] satisfies "
-                "lo <= forearm_angle_deg <= hi; min swing is "
-                "min_out_of_plane_deg[facing][u_bin][f_bin]"
+                "lo <= forearm_angle_deg <= hi; optionally scope by "
+                "allowed_forearm_ranges_by_upper_facing[upper_facing][facing][u_bin]"
             ),
         },
         "stats": {
@@ -602,4 +665,6 @@ def export_2d_arm_lut(
         },
         "allowed_forearm_ranges": allowed_forearm_ranges,
         "min_out_of_plane_deg": min_out_of_plane_deg,
+        "allowed_forearm_ranges_by_upper_facing": allowed_by_upper,
+        "min_out_of_plane_deg_by_upper_facing": min_oop_by_upper_out,
     }

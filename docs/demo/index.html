@@ -262,6 +262,17 @@
         </div>
 
         <div class="control-group">
+          <label><span>上腕の向き（肘の内側）</span><strong id="upperFacingLabel">指定なし（全方向）</strong></label>
+          <div class="seg" id="upperFacingSeg">
+            <button type="button" data-val="any" class="active">指定なし</button>
+            <button type="button" data-val="front">前</button>
+            <button type="button" data-val="outer">外</button>
+            <button type="button" data-val="inner">内</button>
+            <button type="button" data-val="back">後</button>
+          </div>
+        </div>
+
+        <div class="control-group">
           <label><span>左右の腕</span><strong id="sideLabel">右腕（画面左側）</strong></label>
           <div class="seg" id="sideSeg">
             <button type="button" data-val="right" class="active">右腕</button>
@@ -306,6 +317,7 @@
     const state = {
       ruleset: "anime_stylized",
       facing: "palm",
+      upperFacing: "any",
       side: "right",
       upperDeg: 90,
       forearmDeg: 45,
@@ -328,18 +340,32 @@
       return window.ANATOMY_GUARD_LUTS[state.ruleset];
     }
 
+    function resolveRanges(lut, facing) {
+      if (state.upperFacing === "any") {
+        return lut.allowed_forearm_ranges?.[facing];
+      }
+      return lut.allowed_forearm_ranges_by_upper_facing?.[state.upperFacing]?.[facing];
+    }
+
+    function resolveOop(lut, facing) {
+      if (state.upperFacing === "any") {
+        return lut.min_out_of_plane_deg?.[facing];
+      }
+      return lut.min_out_of_plane_deg_by_upper_facing?.[state.upperFacing]?.[facing];
+    }
+
     function getMinOutOfPlane(lut, upperDeg, forearmDeg, facing) {
       const step = lut.bin_size_deg;
       const uKey = toBinKey(upperDeg, step);
       const fKey = toBinKey(forearmDeg, step);
-      const val = lut.min_out_of_plane_deg?.[facing]?.[uKey]?.[fKey];
+      const val = resolveOop(lut, facing)?.[uKey]?.[fKey];
       return typeof val === "number" ? val : null;
     }
 
     function isAllowed(lut, upperDeg, forearmDeg, facing) {
       const step = lut.bin_size_deg;
       const uKey = toBinKey(upperDeg, step);
-      const ranges = lut.allowed_forearm_ranges?.[facing]?.[uKey];
+      const ranges = resolveRanges(lut, facing)?.[uKey];
       if (!ranges || ranges.length === 0) return false;
       const normF = normalizeDeg(forearmDeg);
       const inRange = ranges.some(([lo, hi]) => normF >= lo && normF <= hi);
@@ -356,7 +382,7 @@
       const uKey = toBinKey(upperDeg, step);
       const normF = normalizeDeg(forearmDeg);
       if (!state.useOopLimit) {
-        const ranges = lut.allowed_forearm_ranges?.[facing]?.[uKey] || [];
+        const ranges = resolveRanges(lut, facing)?.[uKey] || [];
         let best = null;
         let bestDist = Infinity;
         for (const [lo, hi] of ranges) {
@@ -369,7 +395,7 @@
         }
         return best;
       }
-      const binMap = lut.min_out_of_plane_deg?.[facing]?.[uKey] || {};
+      const binMap = resolveOop(lut, facing)?.[uKey] || {};
       let best = null;
       let bestDist = Infinity;
       for (const [fKey, oop] of Object.entries(binMap)) {
@@ -426,6 +452,7 @@
       allowedRangesText: document.getElementById("allowedRangesText"),
       rulesetLabel: document.getElementById("rulesetLabel"),
       facingLabel: document.getElementById("facingLabel"),
+      upperFacingLabel: document.getElementById("upperFacingLabel"),
       sideLabel: document.getElementById("sideLabel"),
     };
 
@@ -508,13 +535,21 @@
       els.oopNeed.textContent = oop !== null ? `${oop.toFixed(1)}°` : "到達不可";
 
       const uKey = toBinKey(state.upperDeg, lut.bin_size_deg);
-      const ranges = lut.allowed_forearm_ranges?.[state.facing]?.[uKey] || [];
+      const ranges = resolveRanges(lut, state.facing)?.[uKey] || [];
       els.allowedRangesText.textContent = ranges.length
         ? ranges.map(([a, b]) => `[${a}°, ${b}°]`).join(", ")
         : "なし";
 
+      const ufLabels = {
+        any: "指定なし（全方向）",
+        front: "前向き（Live2D標準）",
+        outer: "外向き（外旋側）",
+        inner: "内向き（内旋側）",
+        back: "後ろ向き",
+      };
       els.rulesetLabel.textContent = state.ruleset;
       els.facingLabel.textContent = state.facing === "palm" ? "手のひら（palm）" : state.facing === "back" ? "手の甲（back）" : "側面（edge）";
+      els.upperFacingLabel.textContent = ufLabels[state.upperFacing] || state.upperFacing;
       els.sideLabel.textContent = state.side === "right" ? "右腕（画面左側）" : "左腕（画面右側）";
     }
 
@@ -531,6 +566,7 @@
 
     bindSeg("rulesetSeg", "ruleset");
     bindSeg("facingSeg", "facing");
+    bindSeg("upperFacingSeg", "upperFacing");
     bindSeg("sideSeg", "side");
 
     els.upperSlider.addEventListener("input", (e) => {

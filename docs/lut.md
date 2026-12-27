@@ -41,6 +41,12 @@ angle = atan2(u_out, -u_up)   // in degrees [-180, 180]
 * `"back"` — back of hand faces camera (`palm.x <= -palm_threshold`)
 * `"edge"` — thumb/pinky side faces camera (`|palm.x| < palm_threshold`)
 
+`upper_facing` (optional — omit or use `"any"` for 3D full-rotation rigs, or scope for 2D/Live2D rigs):
+* `"front"` — inner elbow (`fwd`) faces the camera (`fwd.x >= palm_threshold`)
+* `"back"` — inner elbow faces away from the camera (`fwd.x <= -palm_threshold`)
+* `"outer"` — inner elbow faces toward external rotation (`+axial_rotation`)
+* `"inner"` — inner elbow faces toward internal rotation (`-axial_rotation`)
+
 ---
 
 ## 3. Sample Forbidden Zones & Out-of-Plane Swing (`palm_threshold = 0.5`)

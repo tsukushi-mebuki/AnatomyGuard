@@ -8,10 +8,13 @@
  *   3. Clamp an impossible forearm angle to the nearest valid angle.
  *
  * @typedef {"palm" | "back" | "edge"} HandFacing
+ * @typedef {"any" | "front" | "outer" | "inner" | "back"} UpperFacing
  * @typedef {{
  *   bin_size_deg: number,
  *   allowed_forearm_ranges: Record<HandFacing, Record<string, [number, number][]>>,
  *   min_out_of_plane_deg?: Record<HandFacing, Record<string, Record<string, number>>>,
+ *   allowed_forearm_ranges_by_upper_facing?: Record<string, Record<HandFacing, Record<string, [number, number][]>>>,
+ *   min_out_of_plane_deg_by_upper_facing?: Record<string, Record<HandFacing, Record<string, Record<string, number>>>>,
  * }} ArmLut
  */
 
@@ -54,19 +57,33 @@ export function toBinKey(deg, step) {
   return String(bin === 0 ? 0 : bin);
 }
 
+function resolveRanges(lut, facing, upperFacing = "any") {
+  if (!upperFacing || upperFacing === "any") {
+    return lut.allowed_forearm_ranges?.[facing];
+  }
+  return lut.allowed_forearm_ranges_by_upper_facing?.[upperFacing]?.[facing];
+}
+
+function resolveOop(lut, facing, upperFacing = "any") {
+  if (!upperFacing || upperFacing === "any") {
+    return lut.min_out_of_plane_deg?.[facing];
+  }
+  return lut.min_out_of_plane_deg_by_upper_facing?.[upperFacing]?.[facing];
+}
+
 /**
  * Return `true` if `(upperArmDeg, forearmDeg, facing)` is allowed by the LUT.
  * @param {ArmLut} lut
  * @param {number} upperArmDeg
  * @param {number} forearmDeg
  * @param {HandFacing} facing
- * @param {{ maxOutOfPlaneDeg?: number }} [options]
+ * @param {{ maxOutOfPlaneDeg?: number, upperFacing?: UpperFacing }} [options]
  * @returns {boolean}
  */
 export function isArmPoseAllowed(lut, upperArmDeg, forearmDeg, facing, options = {}) {
   const step = lut.bin_size_deg;
   const uKey = toBinKey(upperArmDeg, step);
-  const ranges = lut.allowed_forearm_ranges?.[facing]?.[uKey];
+  const ranges = resolveRanges(lut, facing, options.upperFacing)?.[uKey];
   if (!ranges || ranges.length === 0) return false;
 
   const normF = normalizeDeg(forearmDeg);
@@ -74,7 +91,7 @@ export function isArmPoseAllowed(lut, upperArmDeg, forearmDeg, facing, options =
   if (!inRange) return false;
 
   if (options.maxOutOfPlaneDeg !== undefined) {
-    const outDeg = getMinOutOfPlaneDeg(lut, upperArmDeg, normF, facing);
+    const outDeg = getMinOutOfPlaneDeg(lut, upperArmDeg, normF, facing, options);
     if (outDeg === null || outDeg > options.maxOutOfPlaneDeg) return false;
   }
   return true;
@@ -87,13 +104,14 @@ export function isArmPoseAllowed(lut, upperArmDeg, forearmDeg, facing, options =
  * @param {number} upperArmDeg
  * @param {number} forearmDeg
  * @param {HandFacing} facing
+ * @param {{ upperFacing?: UpperFacing }} [options]
  * @returns {number | null}
  */
-export function getMinOutOfPlaneDeg(lut, upperArmDeg, forearmDeg, facing) {
+export function getMinOutOfPlaneDeg(lut, upperArmDeg, forearmDeg, facing, options = {}) {
   const step = lut.bin_size_deg;
   const uKey = toBinKey(upperArmDeg, step);
   const fKey = toBinKey(forearmDeg, step);
-  const val = lut.min_out_of_plane_deg?.[facing]?.[uKey]?.[fKey];
+  const val = resolveOop(lut, facing, options.upperFacing)?.[uKey]?.[fKey];
   return typeof val === "number" ? val : null;
 }
 
@@ -104,7 +122,7 @@ export function getMinOutOfPlaneDeg(lut, upperArmDeg, forearmDeg, facing) {
  * @param {number} upperArmDeg
  * @param {number} forearmDeg
  * @param {HandFacing} facing
- * @param {{ maxOutOfPlaneDeg?: number }} [options]
+ * @param {{ maxOutOfPlaneDeg?: number, upperFacing?: UpperFacing }} [options]
  * @returns {number | null}
  */
 export function clampForearmDeg(lut, upperArmDeg, forearmDeg, facing, options = {}) {
@@ -113,7 +131,7 @@ export function clampForearmDeg(lut, upperArmDeg, forearmDeg, facing, options = 
   const normF = normalizeDeg(forearmDeg);
 
   if (options.maxOutOfPlaneDeg === undefined) {
-    const ranges = lut.allowed_forearm_ranges?.[facing]?.[uKey];
+    const ranges = resolveRanges(lut, facing, options.upperFacing)?.[uKey];
     if (!ranges || ranges.length === 0) return null;
 
     let best = null;
@@ -130,7 +148,7 @@ export function clampForearmDeg(lut, upperArmDeg, forearmDeg, facing, options = 
   }
 
   // When `maxOutOfPlaneDeg` is set, filter at bin granularity via `min_out_of_plane_deg`.
-  const binMap = lut.min_out_of_plane_deg?.[facing]?.[uKey];
+  const binMap = resolveOop(lut, facing, options.upperFacing)?.[uKey];
   if (!binMap) return null;
 
   let best = null;

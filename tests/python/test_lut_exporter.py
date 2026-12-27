@@ -247,6 +247,44 @@ def test_lut_sampled_valid_poses_pass_canonical_validate() -> None:
         assert rep.passed is True, f"Parity mismatch for {(sf, sa, sr, ef, pr)}: {rep.violations}"
 
 
+def test_lut_upper_facing_union_and_scoping() -> None:
+    rs = load_ruleset("human_standard")
+    lut = export_2d_arm_lut(
+        rs,
+        bin_size_deg=10,
+        flexion_step_deg=15.0,
+        abduction_step_deg=10.0,
+        axial_rotation_step_deg=10.0,
+        elbow_step_deg=10.0,
+        pronation_step_deg=15.0,
+    )
+    assert lut["upper_facing_values"] == ["front", "outer", "inner", "back"]
+    by_uf = lut["allowed_forearm_ranges_by_upper_facing"]
+    oop_uf = lut["min_out_of_plane_deg_by_upper_facing"]
+
+    for facing in ("palm", "back", "edge"):
+        union_cells: set[tuple[str, str]] = set()
+        for uf in lut["upper_facing_values"]:
+            assert facing in by_uf[uf]
+            for u_bin, f_map in oop_uf[uf][facing].items():
+                for f_bin in f_map:
+                    union_cells.add((u_bin, f_bin))
+        base_cells = {
+            (u_bin, f_bin)
+            for u_bin, f_map in lut["min_out_of_plane_deg"][facing].items()
+            for f_bin in f_map
+        }
+        assert union_cells == base_cells
+
+        # Scoping to "front" inner-elbow only must be a strict subset of "any"
+        front_cells = {
+            (u_bin, f_bin)
+            for u_bin, f_map in oop_uf["front"][facing].items()
+            for f_bin in f_map
+        }
+        assert 0 < len(front_cells) < len(base_cells)
+
+
 def test_lut_exporter_validates_arguments() -> None:
     rs = load_ruleset("human_standard")
     with pytest.raises(ValueError, match="divisor of 180"):

@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- **Optional `upper_facing` axis in 2D Arm LUT (`lut_exporter.py`, `cotolie_arm_lut.mjs`, `docs/demo/index.html`)**: Exported `allowed_forearm_ranges_by_upper_facing` and `min_out_of_plane_deg_by_upper_facing` (`front`, `outer`, `inner`, `back`) alongside the `"any"` union so 3D apps can allow all orientations while 2D/Live2D apps can optionally restrict by inner-elbow direction.
+- **Interactive offline browser demo (`docs/demo/index.html`)**: Zero-install 2D arm pose checker with drag handles, preset profiles, `upper_facing` and `maxOutOfPlaneDeg` toggles, and one-click correction preview.
 - **MediaPipe Hands 21-landmark adapter (`src/anatomy_guard/adapters/mediapipe_hands.py`)**: Added `MediaPipeHandAdapter` and `landmarks_to_hand_pose()` translating 21 3D hand landmarks into canonical `hand.yaml` joint angles (`thumb_*`, `index_*`, `middle_*`, `ring_*`, `little_*`) with zero extra dependencies.
 - **Browser ES module LUT helper (`examples/cotolie_arm_lut.mjs`)**: Added zero-dependency JS helpers (`isArmPoseAllowed`, `getMinOutOfPlaneDeg`, `clampForearmDeg`, `screenVectorToArmDeg`) for 2D camera-driven rigs such as Cotolie.
 - **PyPI Trusted Publishing workflow (`.github/workflows/publish.yml`)**: Automated sdist/wheel build and OIDC PyPI publish on GitHub Release `published`.
