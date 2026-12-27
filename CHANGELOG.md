@@ -3,6 +3,24 @@
 All notable changes to AnatomyGuard will be documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Clinical Reference Grade Upper Limb (`spec/rules/modules/upper_limb.yaml`)**:
+  - Added citation traceability (`references`) across schemas, models, loader, MCP `describe_ruleset`, and automated tests.
+  - Recalibrated ROM against JOA 2022 and ISB 2005; added `scapula.posterior_tilt` and `shoulder.horizontal_adduction`.
+  - Added sagittal forward-flexion scapulohumeral rhythm (>60 deg setting phase), overhead posterior scapular tilt, shoulder extension rotation limits, and elbow-extension forearm rotation modulation.
+- **New `polygon_envelope` Evaluator**:
+  - Pure 2D simple-polygon containment and boundary projection (`nearest_point`, `y_only`, `x_only`).
+  - Replaced symmetric wrist approximation with an asymmetric 11-vertex Dart-Thrower's Motion (DTM) envelope.
+- **Hand & Finger Module (`spec/rules/modules/hand.yaml`)**:
+  - 15 bilateral joints (thumb CMC/MCP/IP + digits 2–5 MCP/PIP/DIP = 30 hand joints).
+  - Intrafinger `DIP ≈ (2/3) PIP` coupling, MCP flexion–abduction collateral ligament lock, ring-finger juncturae tendinum interfinger enslaving (preserving peace and rock-horns gestures), and wrist–finger tenodesis constraints.
+- **New `self_collision` Evaluator**:
+  - Dependency-free spherical upper-limb forward kinematics and 3D capsule-vs-capsule collision checks against customizable torso/head obstacles (`upper_limb_self_collision`), with deterministic minimal-escape `suggested_pose` generation.
+- **Documentation & Reference Dossier**:
+  - Added `docs/references/upper_limb_biomechanics.md` summarizing primary clinical/biomechanical sources.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added

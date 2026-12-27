@@ -239,6 +239,76 @@
           }
         },
         {
+          "if": { "properties": { "type": { "const": "self_collision" } } },
+          "then": {
+            "required": ["shoulder_origin", "segments", "obstacles"],
+            "properties": {
+              "shoulder_origin": {
+                "type": "array",
+                "items": { "type": "number" },
+                "minItems": 3,
+                "maxItems": 3,
+                "description": "Right-side shoulder joint origin [x_fwd, y_up, z_right] in meters (mirrored in Z for left side)."
+              },
+              "segments": {
+                "type": "object",
+                "required": ["upper_arm", "forearm"],
+                "additionalProperties": false,
+                "properties": {
+                  "upper_arm": {
+                    "type": "object",
+                    "required": ["length", "radius"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "length": { "type": "number", "exclusiveMinimum": 0 },
+                      "radius": { "type": "number", "minimum": 0 }
+                    }
+                  },
+                  "forearm": {
+                    "type": "object",
+                    "required": ["length", "radius"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "length": { "type": "number", "exclusiveMinimum": 0 },
+                      "radius": { "type": "number", "minimum": 0 }
+                    }
+                  }
+                }
+              },
+              "obstacles": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": ["name", "p0", "p1", "radius"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": { "type": "string", "minLength": 1 },
+                    "p0": {
+                      "type": "array",
+                      "items": { "type": "number" },
+                      "minItems": 3,
+                      "maxItems": 3
+                    },
+                    "p1": {
+                      "type": "array",
+                      "items": { "type": "number" },
+                      "minItems": 3,
+                      "maxItems": 3
+                    },
+                    "radius": { "type": "number", "minimum": 0 }
+                  }
+                }
+              },
+              "clearance_margin": {
+                "type": "number",
+                "default": 0.0,
+                "description": "Extra safety clearance in meters beyond sum of capsule radii."
+              }
+            }
+          }
+        },
+        {
           "if": { "properties": { "type": { "const": "polygon_envelope" } } },
           "then": {
             "required": ["x_axis", "y_axis", "vertices"],

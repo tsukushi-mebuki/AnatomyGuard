@@ -1,0 +1,19 @@
+{
+  "name": "cross_chest_clearance",
+  "description": "Arm flexed forward (45 deg) so the bent forearm clears the front of the torso without self-collision.",
+  "ruleset": "human_standard",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "cross_chest_clearance",
+    "units": "deg",
+    "joints": {
+      "right_shoulder": { "flexion": 45.0, "abduction": 10.0, "axial_rotation": -45.0 },
+      "right_elbow": { "flexion": 90.0 }
+    }
+  },
+  "expected": {
+    "status": "pass",
+    "passed": true,
+    "expected_rule_ids": []
+  }
+}

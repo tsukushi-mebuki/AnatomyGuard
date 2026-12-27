@@ -15,6 +15,7 @@ references:
   AB-2015: "Akhter & Black (2015), Pose-Conditioned Joint Angle Limits for 3D Human Pose Reconstruction, CVPR 2015."
   ELB-FA: "Shaaban et al. (2008); Youm et al. (1979), Elbow flexion angle effects on forearm pronation-supination range of motion."
   DTM: "Wrist Dart-Thrower's Motion (DTM) biomechanics: oblique coupled functional ROM envelope (radial-extension <-> ulnar-flexion)."
+  ANTHRO: "Drillis & Contini (1966); Winter (2009), Biomechanics and Motor Control of Human Movement: standard anthropometric segment ratios."
 
 joints:
   scapula:
@@ -381,3 +382,24 @@ constraints:
       axis (dorsiflexion + radial deviation <-> palmar flexion + ulnar deviation). Opposite
       diagonal combinations (palmar flexion + radial deviation, or dorsiflexion + extreme
       ulnar deviation) are blocked by carpal geometry and radiocarpal/midcarpal ligaments.
+
+  - id: "upper_limb_self_collision"
+    type: "self_collision"
+    bilateral: true
+    severity: "error"
+    shoulder_origin: [0.0, 0.42, 0.19]
+    segments:
+      upper_arm: { length: 0.30, radius: 0.042 }
+      forearm:   { length: 0.26, radius: 0.036 }
+    obstacles:
+      - { name: "torso", p0: [0.0, 0.0, 0.0],  p1: [0.0, 0.40, 0.0], radius: 0.115 }
+      - { name: "head",  p0: [0.0, 0.56, 0.0], p1: [0.0, 0.68, 0.0], radius: 0.088 }
+    clearance_margin: 0.0
+    references: ["ANTHRO", "ISB-2005"]
+    description: "Prevents the upper arm or forearm from clipping through the torso or head even when individual joint angles are valid."
+    rationale: >
+      Soft-tissue and skeletal collision boundaries (ribcage, abdomen, and cranium)
+      physically block poses such as deep medial adduction into the torso, internal
+      shoulder rotation with a bent elbow at the side, or overhead elbow flexion
+      passing into the head. All obstacle capsules can be customized via `overrides`
+      for stylized proportions.
