@@ -1,0 +1,18 @@
+{
+  "name": "owl_neck_rotation",
+  "description": "Impossible 115 deg neck axial rotation violates cervical hard limit.",
+  "ruleset": "human_standard",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "owl_neck_rotation",
+    "units": "deg",
+    "joints": {
+      "neck": { "axial_rotation": 115.0 }
+    }
+  },
+  "expected": {
+    "status": "fail",
+    "passed": false,
+    "expected_rule_ids": ["hard_limit:neck.axial_rotation"]
+  }
+}

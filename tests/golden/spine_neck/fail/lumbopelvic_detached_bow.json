@@ -1,0 +1,19 @@
+{
+  "name": "lumbopelvic_detached_bow",
+  "description": "Deep lumbar forward flexion (35 deg) paired with posterior pelvic tilt (-15 deg) breaks lumbopelvic rhythm.",
+  "ruleset": "human_standard",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "lumbopelvic_detached_bow",
+    "units": "deg",
+    "joints": {
+      "pelvis": { "anterior_tilt": -15.0 },
+      "lumbar_spine": { "flexion": 35.0 }
+    }
+  },
+  "expected": {
+    "status": "fail",
+    "passed": false,
+    "expected_rule_ids": ["lumbopelvic_forward_bend_rhythm"]
+  }
+}

@@ -8,5 +8,7 @@ description: >
 units: "deg"
 
 includes:
+  - "modules/spine_neck.yaml"
   - "modules/upper_limb.yaml"
   - "modules/hand.yaml"
+  - "modules/lower_limb.yaml"

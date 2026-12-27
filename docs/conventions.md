@@ -77,7 +77,47 @@ All 15 hand joints are `bilateral: true` (expanding to `left_*` / `right_*`). Ne
 
 ---
 
-## 5. Severity Semantics
+## 5. Spine, Pelvis & Neck Axis Definitions (`modules/spine_neck.yaml`)
+
+All 4 spinal/pelvic joints are midline (`bilateral: false`). Positive `axial_rotation` and `lateral_bending` correspond to turning/tilting toward the anatomical **right**.
+
+| Joint | Axis | Positive (`+`) | Negative (`-`) | Hard Limit (`deg`) | Comfort Limit (`deg`) |
+| :--- | :--- | :--- | :--- | :---: | :---: |
+| `pelvis` | `anterior_tilt` | Anterior tilt | Posterior tilt | `[-25, 35]` | `[-15, 25]` |
+| `pelvis` | `lateral_tilt` | Right drop | Left drop | `[-25, 25]` | `[-15, 15]` |
+| `pelvis` | `axial_rotation` | Right rotation | Left rotation | `[-45, 45]` | `[-30, 30]` |
+| `lumbar_spine` | `flexion` | Forward flexion | Extension | `[-30, 45]` | `[-20, 35]` |
+| `lumbar_spine` | `lateral_bending` | Right bending | Left bending | `[-30, 30]` | `[-20, 20]` |
+| `lumbar_spine` | `axial_rotation` | Right rotation | Left rotation | `[-15, 15]` | `[-10, 10]` |
+| `thoracic_spine` | `flexion` | Forward flexion | Extension | `[-25, 40]` | `[-15, 30]` |
+| `thoracic_spine` | `lateral_bending` | Right bending | Left bending | `[-30, 30]` | `[-20, 20]` |
+| `thoracic_spine` | `axial_rotation` | Right rotation | Left rotation | `[-40, 40]` | `[-35, 35]` |
+| `neck` | `flexion` | Forward flexion | Extension | `[-55, 65]` | `[-50, 60]` |
+| `neck` | `lateral_bending` | Right bending | Left bending | `[-50, 50]` | `[-45, 45]` |
+| `neck` | `axial_rotation` | Right rotation | Left rotation | `[-80, 80]` | `[-60, 60]` |
+
+---
+
+## 6. Lower Limb Axis Definitions (`modules/lower_limb.yaml`)
+
+All 4 lower-limb joints are `bilateral: true` (expanding to `left_*` / `right_*`). Ankle terminology strictly follows the JOA 2022 revision (`dorsiflexion`/`plantarflexion`, `inversion`/`eversion`).
+
+| Joint | Axis | Positive (`+`) | Negative (`-`) | Hard Limit (`deg`) | Comfort Limit (`deg`) |
+| :--- | :--- | :--- | :--- | :---: | :---: |
+| `hip` | `flexion` | Flexion (thigh forward/up) | Extension (thigh backward) | `[-25, 135]` | `[-15, 125]` |
+| `hip` | `abduction` | Abduction (outward) | Adduction (inward) | `[-25, 60]` | `[-20, 45]` |
+| `hip` | `axial_rotation` | External rotation | Internal rotation | `[-50, 55]` | `[-45, 45]` |
+| `knee` | `flexion` | Flexion (bend back) | Hyperextension | `[-5, 150]` | `[0, 135]` |
+| `knee` | `axial_rotation` | Tibial external rotation | Tibial internal rotation | `[-20, 35]` | `[-15, 25]` |
+| `knee` | `varus_valgus` | Valgus (locked) | Varus (locked) | `[-5, 5]` | `[0, 0]` |
+| `ankle` | `dorsiflexion` | Dorsiflexion (toes up) | Plantarflexion (toes down) | `[-60, 30]` | `[-45, 20]` |
+| `ankle` | `inversion` | Inversion (sole inward) | Eversion (sole outward) | `[-25, 35]` | `[-20, 30]` |
+| `ankle` | `axial_rotation` | External twist (locked) | Internal twist (locked) | `[-8, 8]` | `[-5, 5]` |
+| `toes` | `extension` | Extension (push-off up) | Flexion (curl down) | `[-40, 70]` | `[-30, 60]` |
+
+---
+
+## 7. Severity Semantics
 
 * **`pass`**: All provided joint axes are within both hard and comfort ranges, and all dynamic constraints hold.
 * **`warn`**: No hard limits or `error`-severity constraints are broken, but one or more axes exceed the `comfort` range (or trigger a `warning`-severity constraint). `passed` remains `true`.

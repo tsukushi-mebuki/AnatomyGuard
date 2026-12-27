@@ -1,0 +1,20 @@
+{
+  "name": "thoracolumbar_stacked_flexion",
+  "description": "Stacking high lumbar (35 deg) and thoracic (30 deg) flexion passes standalone comfort ROM yet exceeds combined thoracolumbar flexion envelope (60 deg).",
+  "ruleset": "human_standard",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "thoracolumbar_stacked_flexion",
+    "units": "deg",
+    "joints": {
+      "pelvis": { "anterior_tilt": 20.0 },
+      "lumbar_spine": { "flexion": 35.0 },
+      "thoracic_spine": { "flexion": 30.0 }
+    }
+  },
+  "expected": {
+    "status": "fail",
+    "passed": false,
+    "expected_rule_ids": ["thoracolumbar_total_flexion_limit"]
+  }
+}

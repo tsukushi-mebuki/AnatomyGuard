@@ -1,0 +1,18 @@
+{
+  "name": "lumbar_wringing_twist",
+  "description": "Twisting lumbar spine alone by 35 deg violates sagittal lumbar facet hard limit.",
+  "ruleset": "human_standard",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "lumbar_wringing_twist",
+    "units": "deg",
+    "joints": {
+      "lumbar_spine": { "axial_rotation": 35.0 }
+    }
+  },
+  "expected": {
+    "status": "fail",
+    "passed": false,
+    "expected_rule_ids": ["hard_limit:lumbar_spine.axial_rotation"]
+  }
+}

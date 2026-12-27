@@ -1,0 +1,21 @@
+{
+  "name": "deep_forward_bow",
+  "description": "Coordinated forward bow with pelvic anterior tilt tracking lumbar flexion (lumbopelvic rhythm).",
+  "ruleset": "human_standard",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "deep_forward_bow",
+    "units": "deg",
+    "joints": {
+      "pelvis": { "anterior_tilt": 20.0 },
+      "lumbar_spine": { "flexion": 32.0, "axial_rotation": 0.0 },
+      "thoracic_spine": { "flexion": 20.0, "axial_rotation": 0.0 },
+      "neck": { "flexion": 15.0, "axial_rotation": 0.0 }
+    }
+  },
+  "expected": {
+    "status": "pass",
+    "passed": true,
+    "expected_rule_ids": []
+  }
+}

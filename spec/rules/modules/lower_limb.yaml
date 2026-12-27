@@ -1,0 +1,261 @@
+schema_version: "0.1.0"
+id: "lower_limb"
+name: "Human Lower Limb Anatomical Rules (Clinical Reference Grade)"
+description: >
+  Anatomical ROM and multi-joint constraints for the human lower limb chain
+  (hip -> knee -> ankle -> toes), incorporating ISB 2002 conventions, JOA 2022
+  revised ankle/foot terminology, the knee Screw-Home rotation lock, and
+  biarticular muscle constraints (hamstrings, rectus femoris, gastrocnemius).
+units: "deg"
+
+references:
+  ISB-2002: "Wu et al. (2002), ISB recommendation on definitions of joint coordinate system Part I: ankle, hip, and spine, Journal of Biomechanics 35(4):543-548."
+  JOA-2022: "Japanese Orthopaedic Association, Japanese Association of Rehabilitation Medicine & Japanese Society for Surgery of the Foot (2022), Range of Motion Measurement Standards (Revised 2022)."
+  SHM: "Knee Screw-Home Mechanism biomechanics: terminal extension locking of tibial axial rotation vs 90 deg flexion rotational laxity."
+  BIART: "Biarticular lower-limb muscle biomechanics: passive insufficiency coupling across hamstrings (hip-knee), rectus femoris (hip-knee), and gastrocnemius (knee-ankle)."
+
+joints:
+  hip:
+    bilateral: true
+    parent: "pelvis"
+    dof: 3
+    description: "Coxofemoral ball-and-socket joint (3 DOF)."
+    references: ["ISB-2002", "JOA-2022"]
+    axes:
+      flexion:
+        positive: "flexion"
+        negative: "extension"
+        hard_min: -25.0
+        hard_max: 135.0
+        comfort_min: -15.0
+        comfort_max: 125.0
+        description: "Lifting thigh forward (+) vs extending thigh backward (-) (JOA 0-125 / 0-15 deg)."
+        references: ["JOA-2022"]
+      abduction:
+        positive: "abduction"
+        negative: "adduction"
+        hard_min: -25.0
+        hard_max: 60.0
+        comfort_min: -20.0
+        comfort_max: 45.0
+        description: "Opening leg sideways away from midline (+) vs crossing inward (-) (JOA 0-45 / 0-20 deg)."
+        references: ["JOA-2022"]
+      axial_rotation:
+        positive: "external_rotation"
+        negative: "internal_rotation"
+        hard_min: -50.0
+        hard_max: 55.0
+        comfort_min: -45.0
+        comfort_max: 45.0
+        description: "Femoral external rotation (+) vs internal rotation (-) (JOA 0-45 / 0-45 deg)."
+        references: ["JOA-2022"]
+
+  knee:
+    bilateral: true
+    parent: "hip"
+    dof: 2
+    description: "Tibiofemoral modified hinge joint (flexion + flexion-dependent tibial rotation)."
+    references: ["ISB-2002", "JOA-2022", "SHM"]
+    axes:
+      flexion:
+        positive: "flexion"
+        negative: "hyperextension"
+        hard_min: -5.0
+        hard_max: 150.0
+        comfort_min: 0.0
+        comfort_max: 135.0
+        description: "Bending lower leg backward (+) vs hyperextension (-) (JOA 0-130 / 0 deg; full squat up to 150 deg)."
+        references: ["JOA-2022"]
+      axial_rotation:
+        positive: "external_rotation"
+        negative: "internal_rotation"
+        hard_min: -20.0
+        hard_max: 35.0
+        comfort_min: -15.0
+        comfort_max: 25.0
+        description: "Tibial external (+) vs internal (-) rotation; locked near 0 deg at full extension by Screw-Home mechanism."
+        references: ["SHM"]
+      varus_valgus:
+        positive: "valgus"
+        negative: "varus"
+        hard_min: -5.0
+        hard_max: 5.0
+        comfort_min: 0.0
+        comfort_max: 0.0
+        locked: true
+        description: "Lateral knee bending is structurally blocked by MCL/LCL collateral ligaments."
+        references: ["ISB-2002"]
+
+  ankle:
+    bilateral: true
+    parent: "knee"
+    dof: 2
+    description: "Talocrural & subtalar ankle complex (JOA 2022 revised terminology)."
+    references: ["ISB-2002", "JOA-2022"]
+    axes:
+      dorsiflexion:
+        positive: "dorsiflexion"
+        negative: "plantarflexion"
+        hard_min: -60.0
+        hard_max: 30.0
+        comfort_min: -45.0
+        comfort_max: 20.0
+        description: "Pulling toes/foot upward (+) vs pointing foot downward (-) (JOA 0-20 / 0-45 deg)."
+        references: ["JOA-2022"]
+      inversion:
+        positive: "inversion"
+        negative: "eversion"
+        hard_min: -25.0
+        hard_max: 35.0
+        comfort_min: -20.0
+        comfort_max: 30.0
+        description: "Turning sole inward (+) vs outward (-) (JOA 0-30 / 0-20 deg)."
+        references: ["JOA-2022"]
+      axial_rotation:
+        positive: "external_twist"
+        negative: "internal_twist"
+        hard_min: -8.0
+        hard_max: 8.0
+        comfort_min: -5.0
+        comfort_max: 5.0
+        locked: true
+        description: "Pure horizontal twist at the talocrural mortise is tightly restricted by the malleoli."
+        references: ["ISB-2002"]
+
+  toes:
+    bilateral: true
+    parent: "ankle"
+    dof: 1
+    description: "Metatarsophalangeal toe hinge group governing push-off extension and toe curl."
+    references: ["ISB-2002", "JOA-2022"]
+    axes:
+      extension:
+        positive: "extension"
+        negative: "flexion"
+        hard_min: -40.0
+        hard_max: 70.0
+        comfort_min: -30.0
+        comfort_max: 60.0
+        description: "Bending toes upward during heel-raise/push-off (+) vs curling toes downward (-)."
+        references: ["JOA-2022"]
+
+constraints:
+  - id: "knee_screw_home_rotation_lock"
+    type: "conditional_limit"
+    bilateral: true
+    severity: "error"
+    driver: { joint: "knee", axis: "flexion" }
+    target: { joint: "knee", axis: "axial_rotation" }
+    breakpoints:
+      - { driver_value: -5.0,  min: -2.0,  max: 3.0 }
+      - { driver_value: 0.0,   min: -3.0,  max: 5.0 }
+      - { driver_value: 20.0,  min: -8.0,  max: 12.0 }
+      - { driver_value: 60.0,  min: -16.0, max: 28.0 }
+      - { driver_value: 90.0,  min: -20.0, max: 35.0 }
+      - { driver_value: 150.0, min: -15.0, max: 25.0 }
+    references: ["SHM"]
+    description: "Full knee extension locks tibial axial rotation near 0 deg; flexing toward 90 deg unlocks physiological twist."
+    rationale: >
+      Through the Screw-Home Mechanism, taut cruciate/collateral ligaments and condylar
+      congruence lock axial rotation at 0 deg knee extension. Twisting the shin sideways
+      on a straight leg is an anatomical tear/dislocation artifact; rotation unlocks only
+      as the knee flexes toward ~90 deg.
+
+  - id: "hamstring_hip_flexion_knee_extension"
+    type: "conditional_limit"
+    bilateral: true
+    severity: "error"
+    driver: { joint: "knee", axis: "flexion" }
+    target: { joint: "hip", axis: "flexion" }
+    breakpoints:
+      - { driver_value: -5.0,  min: -25.0, max: 92.0 }
+      - { driver_value: 0.0,   min: -25.0, max: 95.0 }
+      - { driver_value: 30.0,  min: -25.0, max: 115.0 }
+      - { driver_value: 60.0,  min: -25.0, max: 135.0 }
+      - { driver_value: 150.0, min: -25.0, max: 135.0 }
+    references: ["BIART", "JOA-2022"]
+    description: "Extending the knee limits maximal hip flexion due to biarticular hamstring passive tension."
+    rationale: >
+      The biarticular hamstrings cross both the hip and knee. With a straight knee
+      (Straight Leg Raise), passive hamstring tension limits hip flexion to ~90-95 deg;
+      flexing the knee slacks the hamstrings and unlocks full 125-135 deg hip flexion.
+
+  - id: "rectus_femoris_hip_extension_limits_knee"
+    type: "conditional_limit"
+    bilateral: true
+    severity: "error"
+    driver: { joint: "hip", axis: "flexion" }
+    target: { joint: "knee", axis: "flexion" }
+    when_driver_range: [-25.0, 0.0]
+    breakpoints:
+      - { driver_value: -25.0, min: -5.0, max: 100.0 }
+      - { driver_value: -15.0, min: -5.0, max: 115.0 }
+      - { driver_value: 0.0,   min: -5.0, max: 145.0 }
+    references: ["BIART"]
+    description: "Hip extension restricts maximal knee flexion due to biarticular rectus femoris tension."
+    rationale: >
+      Simultaneous hip extension and deep knee flexion stretches the biarticular
+      rectus femoris across both joints, preventing full heel-to-glute flexion
+      when the thigh is pulled behind the torso.
+
+  - id: "gastrocnemius_knee_extension_limits_ankle"
+    type: "conditional_limit"
+    bilateral: true
+    severity: "error"
+    driver: { joint: "knee", axis: "flexion" }
+    target: { joint: "ankle", axis: "dorsiflexion" }
+    breakpoints:
+      - { driver_value: -5.0,  min: -60.0, max: 20.0 }
+      - { driver_value: 0.0,   min: -60.0, max: 22.0 }
+      - { driver_value: 30.0,  min: -60.0, max: 27.0 }
+      - { driver_value: 60.0,  min: -60.0, max: 30.0 }
+      - { driver_value: 150.0, min: -60.0, max: 30.0 }
+    references: ["BIART", "JOA-2022"]
+    description: "Full knee extension restricts ankle dorsiflexion via biarticular gastrocnemius tension."
+    rationale: >
+      The biarticular gastrocnemius crosses above the knee joint line. With the knee
+      straight, dorsiflexion is restricted near JOA 20-22 deg; bending the knee slacks
+      the gastrocnemius and unlocks deep squat dorsiflexion up to ~30 deg.
+
+  - id: "hip_deep_flexion_fai_internal_rotation"
+    type: "conditional_limit"
+    bilateral: true
+    severity: "error"
+    driver: { joint: "hip", axis: "flexion" }
+    target: { joint: "hip", axis: "axial_rotation" }
+    when_driver_range: [85.0, 135.0]
+    breakpoints:
+      - { driver_value: 85.0,  min: -45.0, max: 55.0 }
+      - { driver_value: 110.0, min: -25.0, max: 55.0 }
+      - { driver_value: 135.0, min: -10.0, max: 55.0 }
+    references: ["JOA-2022", "ISB-2002"]
+    description: "Deep hip flexion (>85 deg) progressively limits internal rotation (femoroacetabular clearance)."
+    rationale: >
+      During deep hip flexion, internal rotation brings the femoral neck into contact
+      with the anterosuperior acetabular rim (femoroacetabular impingement geometry).
+
+  - id: "ankle_dorsiflexion_inversion_envelope"
+    type: "polygon_envelope"
+    bilateral: true
+    severity: "error"
+    x_axis: { joint: "ankle", axis: "dorsiflexion" }
+    y_axis: { joint: "ankle", axis: "inversion" }
+    clamp_strategy: "y_only"
+    vertices:
+      - [-60.0, 0.0]
+      - [-55.0, 25.0]
+      - [-25.0, 35.0]
+      - [0.0,   30.0]
+      - [15.0,  18.0]
+      - [30.0,  8.0]
+      - [30.0,  -8.0]
+      - [15.0,  -18.0]
+      - [0.0,   -25.0]
+      - [-30.0, -15.0]
+      - [-60.0, -5.0]
+    references: ["JOA-2022", "ISB-2002"]
+    description: "Asymmetric 2D ankle ROM envelope coupling dorsiflexion/plantarflexion with inversion/eversion."
+    rationale: >
+      In dorsiflexion, the wider anterior trochlea of the talus wedges tightly into
+      the ankle mortise, narrowing both inversion and eversion. In deep plantarflexion,
+      inversion remains mobile while lateral malleolar geometry blocks strong eversion.

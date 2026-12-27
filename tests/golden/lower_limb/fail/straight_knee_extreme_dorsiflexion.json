@@ -1,0 +1,22 @@
+{
+  "name": "straight_knee_extreme_dorsiflexion",
+  "description": "Deep ankle dorsiflexion (28 deg) with a straight knee (0 deg) violates biarticular gastrocnemius tension.",
+  "ruleset": "human_standard",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "straight_knee_extreme_dorsiflexion",
+    "units": "deg",
+    "joints": {
+      "right_knee": { "flexion": 0.0 },
+      "right_ankle": { "dorsiflexion": 28.0, "inversion": 0.0 }
+    }
+  },
+  "expected": {
+    "status": "fail",
+    "passed": false,
+    "expected_rule_ids": [
+      "comfort_limit:right_ankle.dorsiflexion",
+      "gastrocnemius_knee_extension_limits_ankle"
+    ]
+  }
+}

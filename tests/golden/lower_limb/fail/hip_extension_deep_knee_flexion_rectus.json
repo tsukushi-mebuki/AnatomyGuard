@@ -1,0 +1,19 @@
+{
+  "name": "hip_extension_deep_knee_flexion_rectus",
+  "description": "Simultaneous hip extension (-15 deg) and deep knee flexion (130 deg) violates biarticular rectus femoris tension.",
+  "ruleset": "human_standard",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "hip_extension_deep_knee_flexion_rectus",
+    "units": "deg",
+    "joints": {
+      "left_hip": { "flexion": -15.0 },
+      "left_knee": { "flexion": 130.0 }
+    }
+  },
+  "expected": {
+    "status": "fail",
+    "passed": false,
+    "expected_rule_ids": ["rectus_femoris_hip_extension_limits_knee"]
+  }
+}

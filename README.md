@@ -83,9 +83,9 @@ print(report.suggested_pose)              # Suggested clamped joint angles
 AnatomyGuard/
 ├── spec/                       # Layer 1: Language-agnostic specification & data
 │   ├── schemas/                #   JSON Schema (ruleset, pose, report)
-│   └── rules/                  #   Modular YAML rulesets (`human_standard.yaml`, `modules/upper_limb.yaml`)
-├── src/anatomy_guard/          # Layer 2: Pure-logic Python MVP engine + CLI
-│   ├── evaluators/             #   Pluggable constraint evaluators (`hard_limit`, `conditional_limit`, `kinematic_coupling`)
+│   └── rules/                  #   Full-body modular YAML (`spine_neck`, `upper_limb`, `hand`, `lower_limb`)
+├── src/anatomy_guard/          # Layer 2: Pure-logic Python engine + CLI
+│   ├── evaluators/             #   Pluggable evaluators (`hard_limit`, `conditional_limit`, `kinematic_coupling`, `polygon_envelope`, `self_collision`)
 │   ├── adapters/               #   Layer 3 adapters (`PoseAdapter` protocol + local `mcp_server.py`)
 │   ├── engine.py               #   Pure `validate()` entry point
 │   ├── loader.py               #   `extends` / `includes` / `overrides` ruleset resolver

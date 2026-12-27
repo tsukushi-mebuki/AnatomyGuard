@@ -1,0 +1,23 @@
+{
+  "name": "deep_squat",
+  "description": "Natural deep squat where flexed knees slacken hamstrings and gastrocnemius, permitting deep hip flexion and ankle dorsiflexion.",
+  "ruleset": "human_standard",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "deep_squat",
+    "units": "deg",
+    "joints": {
+      "left_hip": { "flexion": 115.0, "abduction": 18.0, "axial_rotation": 20.0 },
+      "left_knee": { "flexion": 125.0, "axial_rotation": 5.0 },
+      "left_ankle": { "dorsiflexion": 20.0, "inversion": 0.0 },
+      "right_hip": { "flexion": 115.0, "abduction": 18.0, "axial_rotation": 20.0 },
+      "right_knee": { "flexion": 125.0, "axial_rotation": 5.0 },
+      "right_ankle": { "dorsiflexion": 20.0, "inversion": 0.0 }
+    }
+  },
+  "expected": {
+    "status": "pass",
+    "passed": true,
+    "expected_rule_ids": []
+  }
+}

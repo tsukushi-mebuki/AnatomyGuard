@@ -1,0 +1,21 @@
+{
+  "name": "natural_over_shoulder_look",
+  "description": "Natural looking-back pose distributing rotation across lumbar, thoracic, and cervical spine.",
+  "ruleset": "human_standard",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "natural_over_shoulder_look",
+    "units": "deg",
+    "joints": {
+      "pelvis": { "anterior_tilt": 5.0, "axial_rotation": 10.0 },
+      "lumbar_spine": { "flexion": 0.0, "axial_rotation": 8.0 },
+      "thoracic_spine": { "flexion": 5.0, "axial_rotation": 28.0 },
+      "neck": { "flexion": 0.0, "axial_rotation": 50.0 }
+    }
+  },
+  "expected": {
+    "status": "pass",
+    "passed": true,
+    "expected_rule_ids": []
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "hip_deep_flexion_internal_fai",
+  "description": "Deep hip flexion (125 deg) combined with strong internal rotation (-35 deg) violates femoroacetabular impingement bounds.",
+  "ruleset": "human_standard",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "hip_deep_flexion_internal_fai",
+    "units": "deg",
+    "joints": {
+      "left_hip": { "flexion": 125.0, "axial_rotation": -35.0 },
+      "left_knee": { "flexion": 120.0 }
+    }
+  },
+  "expected": {
+    "status": "fail",
+    "passed": false,
+    "expected_rule_ids": ["hip_deep_flexion_fai_internal_rotation"]
+  }
+}

@@ -1,0 +1,247 @@
+schema_version: "0.1.0"
+id: "spine_neck"
+name: "Human Spine, Pelvis & Neck Anatomical Rules"
+description: >
+  Anatomical ROM and regional kinematic constraints for the pelvis, lumbar spine,
+  thoracic spine, and cervical spine (neck), calibrated against JOA 2022, ISB 2002,
+  and spinal facet-joint biomechanics.
+units: "deg"
+
+references:
+  ISB-2002: "Wu et al. (2002), ISB recommendation on definitions of joint coordinate system Part I: ankle, hip, and spine, Journal of Biomechanics 35(4):543-548."
+  JOA-2022: "Japanese Orthopaedic Association & Japanese Association of Rehabilitation Medicine (2022), Range of Motion Measurement Standards (Revised April 2022)."
+  SPINE-KIN: "White & Panjabi (1990), Clinical Biomechanics of the Spine: regional lumbar vs thoracic facet mobility and lumbopelvic rhythm."
+
+joints:
+  pelvis:
+    bilateral: false
+    parent: null
+    dof: 3
+    description: "Pelvic root orientation relative to upright neutral stance."
+    references: ["ISB-2002", "SPINE-KIN"]
+    axes:
+      anterior_tilt:
+        positive: "anterior_tilt"
+        negative: "posterior_tilt"
+        hard_min: -25.0
+        hard_max: 35.0
+        comfort_min: -15.0
+        comfort_max: 25.0
+        description: "Tilting pelvis forward/down (+) vs tucking pelvis backward (-)."
+        references: ["SPINE-KIN"]
+      lateral_tilt:
+        positive: "right_drop"
+        negative: "left_drop"
+        hard_min: -25.0
+        hard_max: 25.0
+        comfort_min: -15.0
+        comfort_max: 15.0
+        description: "Coronal pelvic tilt right (+) vs left (-)."
+        references: ["ISB-2002"]
+      axial_rotation:
+        positive: "right_rotation"
+        negative: "left_rotation"
+        hard_min: -45.0
+        hard_max: 45.0
+        comfort_min: -30.0
+        comfort_max: 30.0
+        description: "Transverse pelvic twist right (+) vs left (-)."
+        references: ["ISB-2002"]
+
+  lumbar_spine:
+    bilateral: false
+    parent: "pelvis"
+    dof: 3
+    description: "Lumbar spinal segment (L1-L5): primary sagittal mobility, minimal axial twist."
+    references: ["ISB-2002", "JOA-2022", "SPINE-KIN"]
+    axes:
+      flexion:
+        positive: "flexion"
+        negative: "extension"
+        hard_min: -30.0
+        hard_max: 45.0
+        comfort_min: -20.0
+        comfort_max: 35.0
+        description: "Lumbar forward bending (+) vs backward arching (-)."
+        references: ["JOA-2022", "SPINE-KIN"]
+      lateral_bending:
+        positive: "right_lateral_bending"
+        negative: "left_lateral_bending"
+        hard_min: -30.0
+        hard_max: 30.0
+        comfort_min: -20.0
+        comfort_max: 20.0
+        description: "Lumbar side bending right (+) vs left (-)."
+        references: ["SPINE-KIN"]
+      axial_rotation:
+        positive: "right_rotation"
+        negative: "left_rotation"
+        hard_min: -15.0
+        hard_max: 15.0
+        comfort_min: -10.0
+        comfort_max: 10.0
+        description: "Lumbar axial rotation is tightly constrained by sagittally oriented facet joints (~10-15 deg)."
+        references: ["SPINE-KIN"]
+
+  thoracic_spine:
+    bilateral: false
+    parent: "lumbar_spine"
+    dof: 3
+    description: "Thoracic spinal segment (T1-T12): primary driver of trunk axial rotation."
+    references: ["ISB-2002", "JOA-2022", "SPINE-KIN"]
+    axes:
+      flexion:
+        positive: "flexion"
+        negative: "extension"
+        hard_min: -25.0
+        hard_max: 40.0
+        comfort_min: -15.0
+        comfort_max: 30.0
+        description: "Thoracic forward rounding (+) vs chest extension (-)."
+        references: ["SPINE-KIN"]
+      lateral_bending:
+        positive: "right_lateral_bending"
+        negative: "left_lateral_bending"
+        hard_min: -30.0
+        hard_max: 30.0
+        comfort_min: -20.0
+        comfort_max: 20.0
+        description: "Thoracic side bending right (+) vs left (-)."
+        references: ["SPINE-KIN"]
+      axial_rotation:
+        positive: "right_rotation"
+        negative: "left_rotation"
+        hard_min: -40.0
+        hard_max: 40.0
+        comfort_min: -35.0
+        comfort_max: 35.0
+        description: "Thoracic trunk twist right (+) vs left (-) (JOA thoracolumbar 0-40 deg)."
+        references: ["JOA-2022", "SPINE-KIN"]
+
+  neck:
+    bilateral: false
+    parent: "thoracic_spine"
+    dof: 3
+    description: "Cervical spine (C1-C7) governing head orientation relative to thorax."
+    references: ["ISB-2002", "JOA-2022"]
+    axes:
+      flexion:
+        positive: "flexion"
+        negative: "extension"
+        hard_min: -55.0
+        hard_max: 65.0
+        comfort_min: -50.0
+        comfort_max: 60.0
+        description: "Looking down/chin tuck (+) vs looking up (-) (JOA 0-60 / 0-50 deg)."
+        references: ["JOA-2022"]
+      lateral_bending:
+        positive: "right_lateral_bending"
+        negative: "left_lateral_bending"
+        hard_min: -50.0
+        hard_max: 50.0
+        comfort_min: -45.0
+        comfort_max: 45.0
+        description: "Tilting ear toward right shoulder (+) vs left shoulder (-) (JOA 0-50 deg)."
+        references: ["JOA-2022"]
+      axial_rotation:
+        positive: "right_rotation"
+        negative: "left_rotation"
+        hard_min: -80.0
+        hard_max: 80.0
+        comfort_min: -60.0
+        comfort_max: 60.0
+        description: "Turning head right (+) vs left (-) (JOA clinical 0-60, max stretch ~80 deg)."
+        references: ["JOA-2022"]
+
+constraints:
+  - id: "thoracolumbar_total_flexion_limit"
+    type: "kinematic_coupling"
+    mode: "weighted_sum"
+    bilateral: false
+    severity: "error"
+    terms:
+      - { joint: "lumbar_spine",   axis: "flexion", weight: 1.0 }
+      - { joint: "thoracic_spine", axis: "flexion", weight: 1.0 }
+    min: -40.0
+    max: 60.0
+    clamp_target:
+      joint: "thoracic_spine"
+      axis: "flexion"
+    references: ["JOA-2022", "SPINE-KIN"]
+    description: "Combined lumbar + thoracic flexion/extension must remain within global thoracolumbar ROM."
+    rationale: >
+      Simultaneously maxing out lumbar and thoracic flexion or hyperextension exceeds
+      the physiological thoracolumbar spine envelope (JOA reference 45 deg flexion /
+      30 deg extension, extreme stretch up to 65 / -40 deg).
+
+  - id: "thoracolumbar_total_rotation_limit"
+    type: "kinematic_coupling"
+    mode: "weighted_sum"
+    bilateral: false
+    severity: "error"
+    terms:
+      - { joint: "lumbar_spine",   axis: "axial_rotation", weight: 1.0 }
+      - { joint: "thoracic_spine", axis: "axial_rotation", weight: 1.0 }
+    min: -48.0
+    max: 48.0
+    clamp_target:
+      joint: "thoracic_spine"
+      axis: "axial_rotation"
+    references: ["JOA-2022", "SPINE-KIN"]
+    description: "Combined lumbar + thoracic axial rotation cannot exceed physiological trunk twist."
+    rationale: >
+      Total thoracolumbar axial rotation averages ~40 deg per side (JOA-2022).
+      Stacking maximal lumbar and thoracic twist creates an impossible wrung-out torso.
+
+  - id: "lumbopelvic_forward_bend_rhythm"
+    type: "kinematic_coupling"
+    mode: "ratio"
+    bilateral: false
+    severity: "error"
+    driver: { joint: "lumbar_spine", axis: "flexion" }
+    follower: { joint: "pelvis", axis: "anterior_tilt" }
+    active_above: 25.0
+    offset: 0.0
+    ratio: 0.6
+    tolerance: 18.0
+    references: ["SPINE-KIN"]
+    description: "Deep lumbar forward flexion (>25 deg) requires coordinated anterior pelvic tilt."
+    rationale: >
+      By the lumbopelvic rhythm, deep forward trunk bending couples lumbar flexion
+      with anterior pelvic rotation. Deep lumbar flexion paired with strong posterior
+      pelvic tilt breaks natural spinal-pelvic compensation.
+
+  - id: "lumbar_extension_limits_rotation"
+    type: "conditional_limit"
+    bilateral: false
+    severity: "error"
+    driver: { joint: "lumbar_spine", axis: "flexion" }
+    target: { joint: "lumbar_spine", axis: "axial_rotation" }
+    breakpoints:
+      - { driver_value: -30.0, min: -6.0,  max: 6.0 }
+      - { driver_value: -15.0, min: -10.0, max: 10.0 }
+      - { driver_value: 0.0,   min: -15.0, max: 15.0 }
+      - { driver_value: 45.0,  min: -12.0, max: 12.0 }
+    references: ["SPINE-KIN"]
+    description: "Lumbar hyperextension compresses the facet joints and tightly restricts lumbar twist."
+    rationale: >
+      Extending the lumbar spine closes the bilateral facet joints, mechanically
+      locking out lumbar axial rotation compared to neutral posture.
+
+  - id: "neck_extreme_sagittal_limits_rotation"
+    type: "conditional_limit"
+    bilateral: false
+    severity: "error"
+    driver: { joint: "neck", axis: "flexion" }
+    target: { joint: "neck", axis: "axial_rotation" }
+    breakpoints:
+      - { driver_value: -55.0, min: -45.0, max: 45.0 }
+      - { driver_value: -30.0, min: -65.0, max: 65.0 }
+      - { driver_value: 0.0,   min: -80.0, max: 80.0 }
+      - { driver_value: 35.0,  min: -68.0, max: 68.0 }
+      - { driver_value: 65.0,  min: -50.0, max: 50.0 }
+    references: ["JOA-2022", "SPINE-KIN"]
+    description: "Extreme neck flexion or extension narrows cervical axial rotation range."
+    rationale: >
+      At maximal cervical flexion or extension, alar/capsular ligament tension and
+      cervical facet engagement substantially reduce available left/right head turn.

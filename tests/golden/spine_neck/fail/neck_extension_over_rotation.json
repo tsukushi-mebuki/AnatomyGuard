@@ -1,0 +1,18 @@
+{
+  "name": "neck_extension_over_rotation",
+  "description": "Turning the head 58 deg while looking steeply upward (-50 deg neck extension) violates cervical sagittal-rotation coupling.",
+  "ruleset": "human_standard",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "neck_extension_over_rotation",
+    "units": "deg",
+    "joints": {
+      "neck": { "flexion": -50.0, "axial_rotation": 58.0 }
+    }
+  },
+  "expected": {
+    "status": "fail",
+    "passed": false,
+    "expected_rule_ids": ["neck_extreme_sagittal_limits_rotation"]
+  }
+}

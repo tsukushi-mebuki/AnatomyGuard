@@ -84,9 +84,9 @@ print(report.suggested_pose)              # 修正推奨ポーズ（そのまま
 AnatomyGuard/
 ├── spec/                       # Layer 1: 言語非依存の仕様・データ
 │   ├── schemas/                #   JSON Schema (ruleset / pose / report)
-│   └── rules/                  #   部位別YAMLルール (`human_standard.yaml`, `modules/upper_limb.yaml`)
+│   └── rules/                  #   全身モジュールYAML (`spine_neck`, `upper_limb`, `hand`, `lower_limb`)
 ├── src/anatomy_guard/          # Layer 2: 純粋関数コア検証エンジン + CLI
-│   ├── evaluators/             #   プラガブル制約評価器 (`hard_limit`, `conditional_limit`, `kinematic_coupling`)
+│   ├── evaluators/             #   プラガブル評価器 (`hard_limit`, `conditional_limit`, `kinematic_coupling`, `polygon_envelope`, `self_collision`)
 │   ├── adapters/               #   Layer 3 アダプター (`PoseAdapter` プロトコル + ローカル `mcp_server.py`)
 │   ├── engine.py               #   純粋関数 `validate()`
 │   ├── loader.py               #   `extends` / `includes` / `overrides` ローダー
