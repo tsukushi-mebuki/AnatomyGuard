@@ -310,32 +310,6 @@ constraints:
       coracohumeral/glenohumeral ligaments wind tight, sharply restricting simultaneous
       extreme external or internal rotation.
 
-  - id: "raised_elbow_palm_orientation_dislocation"
-    type: "kinematic_coupling"
-    mode: "weighted_sum"
-    enabled: false
-    bilateral: true
-    severity: "error"
-    conditions:
-      - { joint: "shoulder", axis: "abduction", min: 60.0, max: 140.0 }
-      - { joint: "elbow", axis: "flexion", min: 60.0, max: 130.0 }
-    terms:
-      - { joint: "shoulder", axis: "axial_rotation", weight: -1.0 }
-      - { joint: "forearm", axis: "pronation", weight: -1.0 }
-    min: -125.0
-    max: 115.0
-    clamp_target:
-      joint: "forearm"
-      axis: "pronation"
-    references: ["AB-2015", "ELB-FA"]
-    description: "[DISABLED] Legacy angle-sum heuristic pending replacement with direct FK palm-normal orientation check."
-    rationale: >
-      Disabled because summing -(shoulder.axial_rotation) - (forearm.pronation) falsely
-      flags valid medial-facing poses (e.g., abd=90, rot=-50, elbow=90, pron=-80 yields
-      palm normal (-0.13, -0.11, -0.98) facing the torso, verified comfortably in person).
-      Impossible forward-facing palms are currently blocked by hard forearm pronation limits
-      ([-90, +90] deg) and FK projection checks in the 2D LUT exporter.
-
   - id: "elbow_extension_modulates_forearm_rotation"
     type: "conditional_limit"
     bilateral: true

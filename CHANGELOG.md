@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- **MediaPipe Hands 21-landmark adapter (`src/anatomy_guard/adapters/mediapipe_hands.py`)**: Added `MediaPipeHandAdapter` and `landmarks_to_hand_pose()` translating 21 3D hand landmarks into canonical `hand.yaml` joint angles (`thumb_*`, `index_*`, `middle_*`, `ring_*`, `little_*`) with zero extra dependencies.
+- **Browser ES module LUT helper (`examples/cotolie_arm_lut.mjs`)**: Added zero-dependency JS helpers (`isArmPoseAllowed`, `getMinOutOfPlaneDeg`, `clampForearmDeg`, `screenVectorToArmDeg`) for 2D camera-driven rigs such as Cotolie.
+- **PyPI Trusted Publishing workflow (`.github/workflows/publish.yml`)**: Automated sdist/wheel build and OIDC PyPI publish on GitHub Release `published`.
+
+### Removed
+- **Legacy disabled `raised_elbow_palm_orientation_dislocation` rule**: Removed the obsolete `enabled: false` angle-sum block from `upper_limb.yaml` (forward-facing palm contradictions are already prevented by `hard_limit` + `shoulder_impingement_internal_rotation` + `elbow_extension_modulates_forearm_rotation` and FK LUT checks).
+
 ## [0.2.4] - 2026-12-27
 
 ### Fixed

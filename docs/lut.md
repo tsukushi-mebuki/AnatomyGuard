@@ -60,6 +60,8 @@ Each valid cell also records `min_out_of_plane_deg[facing][uBin][fBin]` — the 
 
 ## 4. Browser / TypeScript Lookup ($O(1)$, Zero Dependencies)
 
+A ready-to-drop-in ES module with `isArmPoseAllowed`, `getMinOutOfPlaneDeg`, `clampForearmDeg`, and `screenVectorToArmDeg` is included at [examples/cotolie_arm_lut.mjs](../examples/cotolie_arm_lut.mjs).
+
 ```ts
 type HandFacing = "palm" | "back" | "edge";
 

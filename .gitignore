@@ -23,3 +23,6 @@ htmlcov/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local brainstorming memo
+live2d_oss.md
