@@ -43,14 +43,15 @@ angle = atan2(u_out, -u_up)   // in degrees [-180, 180]
 
 ---
 
-## 3. Sample Forbidden Zones (`palm_threshold = 0.5`)
+## 3. Sample Forbidden Zones & Out-of-Plane Swing (`palm_threshold = 0.5`)
 
-At `upper_arm ≈ 90°` (upper arm raised horizontally outward):
+At `upper_arm ≈ 90°` (upper arm raised horizontally outward) with the aligned high-resolution default grid (`flex=5°`, `abd=5°`, `rot=5°`, `elbow=5°`, `pron=15°`, always hitting range endpoints, `0°`, `±90°`, `±180°`, and conditional `axial_rotation` bounds):
 
-| Profile | `back` (back of hand facing camera) | `palm` (palm facing camera) |
-| :--- | :--- | :--- |
-| `human_standard` | `[-180, 180]` (all angles reachable) | `[-180, -30], [20, 180]` (**blocks `-30°..+20°` hanging straight down**) |
-| `anime_stylized` | `[-180, 180]` | `[-180, -10], [10, 180]` (**still blocks `-10°..+10°` dislocated palm**) |
+| Profile | `back` (back of hand facing camera) | `palm` (palm facing camera) | Valid Cells (`palm / back / edge`) |
+| :--- | :--- | :--- | :--- |
+| `human_standard` | `[-180, 180]` (all angles reachable) | `[-180, -20], [10, 180]` (blocks `-20°..+10°`) | `1025 / 1078 / 1137` |
+
+Each valid cell also records `min_out_of_plane_deg[facing][uBin][fBin]` — the minimum angle `asin(|upper_arm.x| / upper_len)` in degrees `[0, 90]` by which the upper arm must swing forward/backward out of the frontal plane to reach that 2D posture (`0.0` = achievable completely flat in the frontal plane).
 
 ---
 
@@ -62,6 +63,7 @@ type HandFacing = "palm" | "back" | "edge";
 interface ArmLut {
   bin_size_deg: number;
   allowed_forearm_ranges: Record<HandFacing, Record<string, [number, number][]>>;
+  min_out_of_plane_deg: Record<HandFacing, Record<string, Record<string, number>>>;
 }
 
 export function isArmPoseAllowed(
@@ -76,5 +78,17 @@ export function isArmPoseAllowed(
   const ranges = lut.allowed_forearm_ranges[facing][String(uBin)];
   if (!ranges) return false;
   return ranges.some(([lo, hi]) => forearmDeg >= lo && forearmDeg <= hi);
+}
+
+export function getMinOutOfPlaneDeg(
+  lut: ArmLut,
+  upperArmDeg: number,
+  forearmDeg: number,
+  facing: HandFacing,
+): number | null {
+  const step = lut.bin_size_deg;
+  const uBin = Math.floor(Math.max(-180, Math.min(180 - step, upperArmDeg)) / step) * step;
+  const fBin = Math.floor(Math.max(-180, Math.min(180 - step, forearmDeg)) / step) * step;
+  return lut.min_out_of_plane_deg[facing][String(uBin)]?.[String(fBin)] ?? null;
 }
 ```

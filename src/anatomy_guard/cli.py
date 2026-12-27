@@ -121,6 +121,11 @@ def _cmd_export_lut(args: argparse.Namespace) -> int:
     lut = export_2d_arm_lut(
         ruleset,
         bin_size_deg=args.bin_size,
+        flexion_step_deg=args.flexion_step,
+        abduction_step_deg=args.abduction_step,
+        axial_rotation_step_deg=args.axial_rotation_step,
+        elbow_step_deg=args.elbow_step,
+        pronation_step_deg=args.pronation_step,
         palm_threshold=args.palm_threshold,
         min_projected_len=args.min_projected_len,
         strict=args.strict,
@@ -242,6 +247,21 @@ def build_parser() -> argparse.ArgumentParser:
         "--compact",
         action="store_true",
         help="Emit minified JSON without indentation.",
+    )
+    p_lut.add_argument(
+        "--flexion-step", type=float, default=5.0, help="Shoulder flexion step (deg)."
+    )
+    p_lut.add_argument(
+        "--abduction-step", type=float, default=5.0, help="Shoulder abduction step (deg)."
+    )
+    p_lut.add_argument(
+        "--axial-rotation-step", type=float, default=5.0, help="Shoulder rotation step (deg)."
+    )
+    p_lut.add_argument(
+        "--elbow-step", type=float, default=5.0, help="Elbow flexion step (deg)."
+    )
+    p_lut.add_argument(
+        "--pronation-step", type=float, default=15.0, help="Forearm pronation step (deg)."
     )
     p_lut.set_defaults(func=_cmd_export_lut)
 

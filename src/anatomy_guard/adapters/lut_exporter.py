@@ -45,13 +45,28 @@ class _CollisionSpec:
     margin: float
 
 
-def _frange(start: float, stop: float, step: float) -> list[float]:
-    values: list[float] = []
-    cur = start
-    while cur <= stop + 1e-9:
-        values.append(round(cur, 4))
-        cur += step
-    return values
+_DEFAULT_ANCHORS = (-180.0, -90.0, 0.0, 90.0, 180.0)
+
+
+def _aligned_grid(
+    start: float,
+    stop: float,
+    step: float,
+    anchors: tuple[float, ...] = _DEFAULT_ANCHORS,
+) -> list[float]:
+    """Build a sorted grid containing endpoints, key anchors (0, +/-90, +/-180), and step ticks."""
+    points: set[float] = {round(start, 4), round(stop, 4)}
+    for anchor in anchors:
+        if start - 1e-9 <= anchor <= stop + 1e-9:
+            points.add(round(anchor, 4))
+
+    first_k = math.ceil((start - 1e-9) / step)
+    last_k = math.floor((stop + 1e-9) / step)
+    for k in range(first_k, last_k + 1):
+        val = k * step
+        if start - 1e-9 <= val <= stop + 1e-9:
+            points.add(round(val, 4))
+    return sorted(points)
 
 
 def _axis_bounds(ruleset: RuleSet, joint: str, axis: str, strict: bool) -> _AxisBounds:
@@ -193,10 +208,10 @@ def export_2d_arm_lut(
     ruleset: RuleSet,
     *,
     bin_size_deg: int = 10,
-    flexion_step_deg: float = 15.0,
-    abduction_step_deg: float = 10.0,
-    axial_rotation_step_deg: float = 10.0,
-    elbow_step_deg: float = 10.0,
+    flexion_step_deg: float = 5.0,
+    abduction_step_deg: float = 5.0,
+    axial_rotation_step_deg: float = 5.0,
+    elbow_step_deg: float = 5.0,
     pronation_step_deg: float = 15.0,
     palm_threshold: float = 0.5,
     min_projected_len: float = 0.25,
@@ -269,14 +284,19 @@ def export_2d_arm_lut(
         if p.get("target", {}).get("joint") == "forearm"
     ]
 
-    flex_grid = _frange(s_flex_b.low, s_flex_b.high, flexion_step_deg)
-    abd_grid = _frange(s_abd_b.low, s_abd_b.high, abduction_step_deg)
-    rot_grid = _frange(s_rot_b.low, s_rot_b.high, axial_rotation_step_deg)
-    elbow_grid = _frange(max(0.0, e_flex_b.low), e_flex_b.high, elbow_step_deg)
-    pron_grid = _frange(f_pro_b.low, f_pro_b.high, pronation_step_deg)
+    flex_grid = _aligned_grid(s_flex_b.low, s_flex_b.high, flexion_step_deg)
+    abd_grid = _aligned_grid(s_abd_b.low, s_abd_b.high, abduction_step_deg)
+    rot_grid = _aligned_grid(s_rot_b.low, s_rot_b.high, axial_rotation_step_deg)
+    elbow_grid = _aligned_grid(max(0.0, e_flex_b.low), e_flex_b.high, elbow_step_deg)
+    pron_grid = _aligned_grid(f_pro_b.low, f_pro_b.high, pronation_step_deg)
 
-    # Collect valid forearm bins keyed by facing -> upper_bin -> set[forearm_bin]
+    # Collect valid forearm bins and minimum upper-arm out-of-plane swing angle (deg)
     bins_by_facing: dict[str, dict[int, set[int]]] = {
+        "palm": {},
+        "back": {},
+        "edge": {},
+    }
+    min_oop_by_facing: dict[str, dict[int, dict[int, float]]] = {
         "palm": {},
         "back": {},
         "edge": {},
@@ -335,12 +355,14 @@ def export_2d_arm_lut(
                 shoulder_axial_rotation=0.0,
                 elbow_flexion=0.0,
             )
+            u_dx = p_el0[0] - p_sh0[0]
             u_angle, u_proj = _project_2d_angle_deg(
-                p_el0[0] - p_sh0[0], p_el0[1] - p_sh0[1], p_el0[2] - p_sh0[2], side_sign=1.0
+                u_dx, p_el0[1] - p_sh0[1], p_el0[2] - p_sh0[2], side_sign=1.0
             )
             if u_proj < u_len * min_projected_len:
                 continue
             u_bin = _bin_angle(u_angle, bin_size_deg)
+            out_of_plane_deg = math.degrees(math.asin(min(1.0, abs(u_dx) / u_len)))
 
             # Skip entire (flex, abd) slice if upper arm already collides with torso/head
             if collision_spec is not None and _check_collisions(
@@ -355,10 +377,19 @@ def export_2d_arm_lut(
             ) is not None:
                 continue
 
-            for s_rot in rot_grid:
-                if s_rot < rot_lo - 1e-6 or s_rot > rot_hi + 1e-6:
-                    continue
+            # Always include conditional axial-rotation endpoints (e.g. -75 at abd=90)
+            sample_rotations = [
+                r for r in rot_grid if rot_lo - 1e-6 <= r <= rot_hi + 1e-6
+            ]
+            if not sample_rotations:
+                sample_rotations = [(rot_lo + rot_hi) * 0.5]
+            else:
+                if abs(sample_rotations[0] - rot_lo) > 1e-3:
+                    sample_rotations.insert(0, round(rot_lo, 4))
+                if abs(sample_rotations[-1] - rot_hi) > 1e-3:
+                    sample_rotations.append(round(rot_hi, 4))
 
+            for s_rot in sample_rotations:
                 for e_flex in elbow_grid:
                     pose_candidates += 1
                     p_sh, p_el, p_wr, palm0, _ = compute_upper_limb_frame(
@@ -500,16 +531,29 @@ def export_2d_arm_lut(
                         palm_x = px0 * c_p + k_cross_p_x * s_p + fx * k_dot_p * (1.0 - c_p)
                         facing = _classify_facing(palm_x, palm_threshold)
                         bins_by_facing[facing].setdefault(u_bin, set()).add(f_bin)
+                        oop_u = min_oop_by_facing[facing].setdefault(u_bin, {})
+                        prev_oop = oop_u.get(f_bin)
+                        if prev_oop is None or out_of_plane_deg < prev_oop:
+                            oop_u[f_bin] = out_of_plane_deg
                         valid_full_samples += 1
 
-    # Serialize sorted merged [lo, hi] intervals for compact, readable browser JSON
+    # Serialize sorted merged [lo, hi] intervals and min out-of-plane swing angles
     allowed_forearm_ranges: dict[str, dict[str, list[list[int]]]] = {}
+    min_out_of_plane_deg: dict[str, dict[str, dict[str, float]]] = {}
     cell_counts: dict[str, int] = {}
     for facing in ("palm", "back", "edge"):
         upper_map = bins_by_facing[facing]
         allowed_forearm_ranges[facing] = {
             str(u_bin): _merge_bins_to_intervals(f_bins, bin_size_deg)
             for u_bin, f_bins in sorted(upper_map.items())
+        }
+        oop_map = min_oop_by_facing[facing]
+        min_out_of_plane_deg[facing] = {
+            str(u_bin): {
+                str(f_bin): round(val, 1)
+                for f_bin, val in sorted(f_map.items())
+            }
+            for u_bin, f_map in sorted(oop_map.items())
         }
         cell_counts[facing] = sum(len(f_bins) for f_bins in upper_map.values())
 
@@ -536,10 +580,16 @@ def export_2d_arm_lut(
             "hand_facing": (
                 "palm (palm.x >= threshold), back (palm.x <= -threshold), edge (otherwise)"
             ),
+            "min_out_of_plane_deg": (
+                "minimum asin(|upper_arm.x| / upper_len) in degrees [0, 90] required to reach "
+                "each (facing, u_bin, f_bin) cell; 0 means achievable flat in the frontal plane"
+            ),
             "lookup_rule": (
                 "u_bin = floor(upper_arm_angle_deg / bin_size_deg) * bin_size_deg; "
+                "f_bin = floor(forearm_angle_deg / bin_size_deg) * bin_size_deg; "
                 "valid if any [lo, hi] in allowed_forearm_ranges[facing][u_bin] satisfies "
-                "lo <= forearm_angle_deg <= hi"
+                "lo <= forearm_angle_deg <= hi; min swing is "
+                "min_out_of_plane_deg[facing][u_bin][f_bin]"
             ),
         },
         "stats": {
@@ -548,4 +598,5 @@ def export_2d_arm_lut(
             "valid_cells": cell_counts,
         },
         "allowed_forearm_ranges": allowed_forearm_ranges,
+        "min_out_of_plane_deg": min_out_of_plane_deg,
     }

@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from anatomy_guard import load_ruleset
-from anatomy_guard.adapters.lut_exporter import export_2d_arm_lut
+from anatomy_guard.adapters.lut_exporter import _aligned_grid, export_2d_arm_lut
 from anatomy_guard.cli import main
 from anatomy_guard.evaluators.self_collision import compute_upper_limb_frame
 
@@ -20,6 +20,14 @@ def _is_allowed(lut: dict, upper_deg: float, forearm_deg: float, facing: str) ->
     u_bin = int(math.floor(clamped / step) * step)
     ranges = lut["allowed_forearm_ranges"][facing].get(str(u_bin), [])
     return any(lo <= forearm_deg <= hi for lo, hi in ranges)
+
+
+def _cell_set(lut: dict, facing: str) -> set[tuple[int, int]]:
+    return {
+        (int(u_str), int(f_str))
+        for u_str, f_map in lut["min_out_of_plane_deg"][facing].items()
+        for f_str in f_map
+    }
 
 
 def test_upper_limb_frame_palm_orientation_matches_anatomy() -> None:
@@ -100,25 +108,89 @@ def test_upper_limb_frame_palm_orientation_matches_anatomy() -> None:
     assert math.isclose(palm_hang[0], -1.0, abs_tol=1e-6)
 
 
+def test_aligned_grid_always_includes_endpoints_and_anchors() -> None:
+    flex_grid = _aligned_grid(-55.0, 180.0, 15.0)
+    assert -55.0 in flex_grid
+    assert 0.0 in flex_grid
+    assert 90.0 in flex_grid
+    assert 180.0 in flex_grid
+    assert flex_grid == sorted(set(flex_grid))
+
+    abd_grid = _aligned_grid(-45.0, 180.0, 10.0)
+    assert -45.0 in abd_grid
+    assert 0.0 in abd_grid
+    assert 90.0 in abd_grid
+    assert 180.0 in abd_grid
+
+    rot_grid = _aligned_grid(-95.0, 100.0, 10.0)
+    assert -95.0 in rot_grid
+    assert -90.0 in rot_grid
+    assert 0.0 in rot_grid
+    assert 90.0 in rot_grid
+    assert 100.0 in rot_grid
+
+
 def test_lut_blocks_dislocated_palm_at_raised_elbow_and_allows_back() -> None:
     human = load_ruleset("human_standard")
     anime = load_ruleset("anime_stylized")
 
-    lut_human = export_2d_arm_lut(human, bin_size_deg=10, palm_threshold=0.5)
-    lut_anime = export_2d_arm_lut(anime, bin_size_deg=10, palm_threshold=0.5)
+    fast_kw = dict(
+        bin_size_deg=10,
+        palm_threshold=0.5,
+        flexion_step_deg=15.0,
+        abduction_step_deg=10.0,
+        axial_rotation_step_deg=10.0,
+        elbow_step_deg=10.0,
+        pronation_step_deg=15.0,
+    )
+    lut_human = export_2d_arm_lut(human, **fast_kw)
+    lut_anime = export_2d_arm_lut(anime, **fast_kw)
 
     # Hanging straight down (forearm=0) with elbow raised horizontally (upper=90):
     # - Back of hand facing camera is valid in both profiles
     assert _is_allowed(lut_human, 90.0, 0.0, "back") is True
     assert _is_allowed(lut_anime, 90.0, 0.0, "back") is True
-    # - Palm facing straight at camera is anatomically impossible in both profiles
+    # - Palm facing straight at camera while hanging down is blocked in human_standard;
+    #   in anime_stylized [-10, 0) stays blocked and [0, 10) requires large out-of-plane swing.
     assert _is_allowed(lut_human, 90.0, 0.0, "palm") is False
-    assert _is_allowed(lut_anime, 90.0, 0.0, "palm") is False
-    # - Waving forearm straight up (forearm=170) with palm facing camera is valid
+    assert _is_allowed(lut_anime, 90.0, -5.0, "palm") is False
+    assert lut_anime["min_out_of_plane_deg"]["palm"]["90"]["0"] >= 20.0
+    # - Waving forearm straight up (forearm=170) with palm facing camera is valid in-plane (0 deg)
     assert _is_allowed(lut_human, 90.0, 170.0, "palm") is True
+    assert lut_human["min_out_of_plane_deg"]["palm"]["90"]["170"] == 0.0
+    # - Near-hanging palm-forward cell (forearm=10) requires significant forward/back swing
+    assert lut_human["min_out_of_plane_deg"]["palm"]["90"]["10"] >= 20.0
+    # - Back of hand hanging straight down (forearm=0) is achievable flat in frontal plane (0 deg)
+    assert lut_human["min_out_of_plane_deg"]["back"]["90"]["0"] == 0.0
 
     # Stylized profile covers at least as many valid cells as clinical human_standard
     assert lut_anime["stats"]["valid_cells"]["palm"] >= lut_human["stats"]["valid_cells"]["palm"]
+
+
+def test_lut_step_halving_does_not_add_cells() -> None:
+    human = load_ruleset("human_standard")
+    coarse = export_2d_arm_lut(
+        human,
+        bin_size_deg=10,
+        palm_threshold=0.5,
+        flexion_step_deg=15.0,
+        abduction_step_deg=10.0,
+        axial_rotation_step_deg=10.0,
+        elbow_step_deg=10.0,
+        pronation_step_deg=15.0,
+    )
+    half_pron = export_2d_arm_lut(
+        human,
+        bin_size_deg=10,
+        palm_threshold=0.5,
+        flexion_step_deg=15.0,
+        abduction_step_deg=10.0,
+        axial_rotation_step_deg=10.0,
+        elbow_step_deg=10.0,
+        pronation_step_deg=7.5,
+    )
+    for facing in ("palm", "back", "edge"):
+        assert _cell_set(half_pron, facing) == _cell_set(coarse, facing)
 
 
 def test_lut_exporter_validates_arguments() -> None:
@@ -138,6 +210,14 @@ def test_cli_export_lut_writes_compact_json(tmp_path: Path, capsys) -> None:
             "human_standard",
             "--bin-size",
             "15",
+            "--flexion-step",
+            "30",
+            "--abduction-step",
+            "15",
+            "--axial-rotation-step",
+            "15",
+            "--elbow-step",
+            "15",
             "--compact",
             "-o",
             str(out_file),
@@ -152,3 +232,4 @@ def test_cli_export_lut_writes_compact_json(tmp_path: Path, capsys) -> None:
     assert payload["ruleset_id"] == "human_standard"
     assert payload["bin_size_deg"] == 15
     assert set(payload["allowed_forearm_ranges"].keys()) == {"palm", "back", "edge"}
+    assert set(payload["min_out_of_plane_deg"].keys()) == {"palm", "back", "edge"}
