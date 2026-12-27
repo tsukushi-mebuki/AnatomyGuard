@@ -48,9 +48,8 @@ overrides:
         - { driver_value: 90.0,  min: -90.0, max: 100.0 }
         - { driver_value: 135.0, min: -45.0, max: 100.0 }
         - { driver_value: 180.0, min: -20.0, max: 90.0 }
-    raised_elbow_palm_orientation_dislocation:
-      min: -135.0
-      max: 125.0
+    # `raised_elbow_palm_orientation_dislocation` remains disabled (inherited from human_standard)
+    # until replaced by a direct FK palm-normal orientation evaluator.
     elbow_extension_modulates_forearm_rotation:
       breakpoints:
         - { driver_value: -15.0, min: -80.0, max: 95.0 }

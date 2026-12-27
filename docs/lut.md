@@ -49,8 +49,8 @@ At `upper_arm ≈ 90°` (upper arm raised horizontally outward):
 
 | Profile | `back` (back of hand facing camera) | `palm` (palm facing camera) |
 | :--- | :--- | :--- |
-| `human_standard` | `[-180, 180]` (all angles reachable) | `[-180, -30], [30, 180]` (**blocks `-30°..+30°` hanging straight down**) |
-| `anime_stylized` | `[-180, 180]` | `[-180, -10], [20, 180]` (**still blocks `-10°..+20°` dislocated palm**) |
+| `human_standard` | `[-180, 180]` (all angles reachable) | `[-180, -30], [20, 180]` (**blocks `-30°..+20°` hanging straight down**) |
+| `anime_stylized` | `[-180, 180]` | `[-180, -10], [10, 180]` (**still blocks `-10°..+10°` dislocated palm**) |
 
 ---
 

@@ -31,7 +31,7 @@ def test_mcp_service_describes_ruleset() -> None:
     assert "shoulder" in info["joints"]
     assert info["joints"]["shoulder"]["pose_keys"] == ["left_shoulder", "right_shoulder"]
     assert info["joints"]["forearm"]["axes"]["pronation"]["positive"] == "pronation"
-    assert any(c["id"] == "raised_elbow_palm_orientation_dislocation" for c in info["constraints"])
+    assert any(c["id"] == "scapulohumeral_rhythm_abduction" for c in info["constraints"])
 
 
 def test_mcp_service_validate_and_self_correction_loop() -> None:
@@ -39,9 +39,9 @@ def test_mcp_service_validate_and_self_correction_loop() -> None:
     broken = service.validate_pose(
         joints={
             "right_scapula": {"upward_rotation": 30.0},
-            "right_shoulder": {"abduction": 90.0, "axial_rotation": -50.0},
+            "right_shoulder": {"abduction": 90.0, "axial_rotation": -70.0},
             "right_elbow": {"flexion": 90.0},
-            "right_forearm": {"pronation": -80.0},
+            "right_forearm": {"pronation": -180.0},
         },
         pose_id="agent_attempt_1",
     )
@@ -49,11 +49,11 @@ def test_mcp_service_validate_and_self_correction_loop() -> None:
     assert broken["status"] == "fail"
     assert broken["passed"] is False
     assert broken["pose_id"] == "agent_attempt_1"
-    assert broken["violations"][0]["rule_id"] == "raised_elbow_palm_orientation_dislocation"
+    assert broken["violations"][0]["rule_id"] == "hard_limit:right_forearm.pronation"
 
-    # LLM feeds suggested_pose back into validate_pose
+    # LLM feeds suggested_pose back into validate_pose (-90 deg is valid hard limit, comfort warn)
     fixed = service.validate_pose(joints=broken["suggested_pose"], pose_id="agent_attempt_2")
-    assert fixed["status"] == "pass"
+    assert fixed["status"] == "warn"
     assert fixed["passed"] is True
 
 

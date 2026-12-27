@@ -1,0 +1,22 @@
+{
+  "name": "raised_elbow_palm_medial",
+  "description": "Abducted arm (90 deg), moderate internal shoulder rotation (-50 deg), 90 deg elbow flexion, and -80 deg forearm supination. Previously misclassified as a 'dislocated palm' fail case; FK confirms forearm=(+0.64, -0.77, +0.00) (forward-down) and palm=(-0.13, -0.11, -0.98) (facing medially toward the torso), verified comfortable in real life.",
+  "ruleset": "human_standard",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "raised_elbow_palm_medial",
+    "units": "deg",
+    "joints": {
+      "right_scapula": { "upward_rotation": 30.0 },
+      "right_shoulder": { "abduction": 90.0, "axial_rotation": -50.0 },
+      "right_elbow": { "flexion": 90.0 },
+      "right_forearm": { "pronation": -80.0 },
+      "right_wrist": { "flexion": 0.0, "radial_deviation": 0.0 }
+    }
+  },
+  "expected": {
+    "status": "pass",
+    "passed": true,
+    "expected_rule_ids": []
+  }
+}

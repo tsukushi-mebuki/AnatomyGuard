@@ -310,6 +310,7 @@ constraints:
   - id: "raised_elbow_palm_orientation_dislocation"
     type: "kinematic_coupling"
     mode: "weighted_sum"
+    enabled: false
     bilateral: true
     severity: "error"
     conditions:
@@ -324,12 +325,13 @@ constraints:
       joint: "forearm"
       axis: "pronation"
     references: ["AB-2015", "ELB-FA"]
-    description: "Prevents impossible combined internal shoulder rotation and extreme forearm supination when the elbow is raised."
+    description: "[DISABLED] Legacy angle-sum heuristic pending replacement with direct FK palm-normal orientation check."
     rationale: >
-      When the upper arm is abducted to shoulder height with the elbow bent (~90 deg),
-      combining deep shoulder internal rotation (hanging forearm downward) with extreme
-      forearm supination to force the palm fully forward exceeds physiological soft-tissue
-      and radioulnar limits, creating the classic 'dislocated palm' AI artifact.
+      Disabled because summing -(shoulder.axial_rotation) - (forearm.pronation) falsely
+      flags valid medial-facing poses (e.g., abd=90, rot=-50, elbow=90, pron=-80 yields
+      palm normal (-0.13, -0.11, -0.98) facing the torso, verified comfortably in person).
+      Impossible forward-facing palms are currently blocked by hard forearm pronation limits
+      ([-90, +90] deg) and FK projection checks in the 2D LUT exporter.
 
   - id: "elbow_extension_modulates_forearm_rotation"
     type: "conditional_limit"

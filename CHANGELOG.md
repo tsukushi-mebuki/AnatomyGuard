@@ -3,6 +3,13 @@
 All notable changes to AnatomyGuard will be documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- **Disabled faulty `raised_elbow_palm_orientation_dislocation` angle-sum heuristic (`upper_limb.yaml`)**: Set `enabled: false` pending replacement with a direct FK palm-normal orientation check. Verified via FK (`compute_upper_limb_frame()`) and real-body testing that `abd=90, rot=-50, elbow=90, pron=-80` produces a medial (torso-facing) palm `(-0.13, -0.11, -0.98)` rather than a forward-facing palm.
+- **Corrected upper-limb golden tests**: Moved the old pose to `tests/golden/upper_limb/pass/raised_elbow_palm_medial.json`, and added FK-verified `tests/golden/upper_limb/fail/raised_elbow_palm_forward_dislocation.json` (`abd=90, rot=-70, elbow=90, pron=-180`, yielding `palm=(+0.94, +0.34, +0.00)` facing forward while failing `hard_limit:right_forearm.pronation`).
+- **Updated `docs/lut.md` sample intervals**: Updated `upper_arm ≈ 90°` palm-facing forbidden zones reflecting the disabled heuristic (`human_standard`: `-30°..+20°`, `anime_stylized`: `-10°..+10°`).
+
 ## [0.2.1] - 2026-12-27
 
 ### Fixed

@@ -37,7 +37,7 @@ anatomy-guard rules
 
 # Validate pose files (pass / warn / fail)
 anatomy-guard check tests/golden/upper_limb/pass/relaxed_wave.json
-anatomy-guard check tests/golden/upper_limb/fail/raised_elbow_dislocated_palm.json --json
+anatomy-guard check tests/golden/upper_limb/fail/raised_elbow_palm_forward_dislocation.json --json
 
 # Validate all Layer 1 YAML rules against JSON Schema
 anatomy-guard validate-spec
@@ -67,15 +67,15 @@ pose = {
     "schema_version": "0.1.0",
     "joints": {
         "right_scapula": {"upward_rotation": 30.0},
-        "right_shoulder": {"abduction": 90.0, "axial_rotation": -50.0},
+        "right_shoulder": {"abduction": 90.0, "axial_rotation": -70.0},
         "right_elbow": {"flexion": 90.0},
-        "right_forearm": {"pronation": -80.0},
+        "right_forearm": {"pronation": -180.0},
     },
 }
 
 report = validate(pose, ruleset)
 print(report.status, report.passed)       # fail False
-print(report.violations[0].rule_id)       # raised_elbow_palm_orientation_dislocation
+print(report.violations[0].rule_id)       # hard_limit:right_forearm.pronation
 print(report.suggested_pose)              # Suggested clamped joint angles
 ```
 

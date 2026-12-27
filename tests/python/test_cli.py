@@ -10,7 +10,12 @@ from anatomy_guard.loader import find_spec_dir
 REPO_ROOT = find_spec_dir().parent
 GOLDEN_PASS = REPO_ROOT / "tests" / "golden" / "upper_limb" / "pass" / "relaxed_wave.json"
 GOLDEN_FAIL = (
-    REPO_ROOT / "tests" / "golden" / "upper_limb" / "fail" / "raised_elbow_dislocated_palm.json"
+    REPO_ROOT
+    / "tests"
+    / "golden"
+    / "upper_limb"
+    / "fail"
+    / "raised_elbow_palm_forward_dislocation.json"
 )
 
 
@@ -28,7 +33,7 @@ def test_cli_check_fail_json_output(capsys) -> None:
     payload = json.loads(out)
     assert len(payload) == 1
     assert payload[0]["status"] == "fail"
-    assert payload[0]["violations"][0]["rule_id"] == "raised_elbow_palm_orientation_dislocation"
+    assert payload[0]["violations"][0]["rule_id"] == "hard_limit:right_forearm.pronation"
 
 
 def test_cli_rules_lists_joints_and_constraints(capsys) -> None:
