@@ -215,6 +215,13 @@
           <!-- Shoulder pivot -->
           <circle id="shoulderJoint" cx="-46" cy="-40" r="8" fill="#94a3b8" />
 
+          <!-- Inner-elbow (bend direction) indicator -->
+          <g id="bendDirGroup" opacity="0.9">
+            <line id="bendDirArrow" x1="0" y1="0" x2="0" y2="0" stroke="#c084fc" stroke-width="3" stroke-linecap="round" />
+            <circle id="bendDirDot" cx="0" cy="0" r="6" fill="#c084fc" opacity="0" />
+            <text id="bendDirText" x="0" y="0" fill="#e9d5ff" font-size="10" text-anchor="middle"></text>
+          </g>
+
           <!-- Draggable handles -->
           <g id="elbowHandle" style="cursor: grab;">
             <circle cx="-136" cy="-40" r="14" fill="#0f172a" stroke="#38bdf8" stroke-width="3" />
@@ -262,14 +269,15 @@
         </div>
 
         <div class="control-group">
-          <label><span>上腕の向き（肘の内側）</span><strong id="upperFacingLabel">指定なし（全方向）</strong></label>
+          <label><span>ひじが曲がる向き（上腕のひねり）</span><strong id="upperFacingLabel">おまかせ（3D向け）</strong></label>
           <div class="seg" id="upperFacingSeg">
-            <button type="button" data-val="any" class="active">指定なし</button>
-            <button type="button" data-val="front">前</button>
-            <button type="button" data-val="outer">外</button>
-            <button type="button" data-val="inner">内</button>
-            <button type="button" data-val="back">後</button>
+            <button type="button" data-val="any" class="active">おまかせ</button>
+            <button type="button" data-val="front">手前</button>
+            <button type="button" data-val="outer">外・上</button>
+            <button type="button" data-val="inner">内・下</button>
+            <button type="button" data-val="back">奥</button>
           </div>
+          <div id="upperFacingHint" style="font-size:0.78rem; color:var(--muted); margin-top:4px;"></div>
         </div>
 
         <div class="control-group">
@@ -453,6 +461,11 @@
       rulesetLabel: document.getElementById("rulesetLabel"),
       facingLabel: document.getElementById("facingLabel"),
       upperFacingLabel: document.getElementById("upperFacingLabel"),
+      upperFacingHint: document.getElementById("upperFacingHint"),
+      bendDirGroup: document.getElementById("bendDirGroup"),
+      bendDirArrow: document.getElementById("bendDirArrow"),
+      bendDirDot: document.getElementById("bendDirDot"),
+      bendDirText: document.getElementById("bendDirText"),
       sideLabel: document.getElementById("sideLabel"),
     };
 
@@ -541,16 +554,70 @@
         : "なし";
 
       const ufLabels = {
-        any: "指定なし（全方向）",
-        front: "前向き（Live2D標準）",
-        outer: "外向き（外旋側）",
-        inner: "内向き（内旋側）",
-        back: "後ろ向き",
+        any: "おまかせ（3D向け）",
+        front: "手前（前ならえの向き）",
+        outer: "外側・上側（外ひねり）",
+        inner: "内側・下側（内ひねり）",
+        back: "奥（背中側）",
+      };
+      const ufHints = {
+        any: "上腕のひねりを問わず、どれか1つでも可能な姿勢ならOKにします。",
+        front: "腕を下げた時に「前ならえ」のようにカメラ手前へ曲がる向きです。",
+        outer: "腕を下げた時は体の外側、真横に上げた時は上側へ曲がる向きです。",
+        inner: "腕を下げた時は体（お腹）側、真横に上げた時は下側へ曲がる向きです。",
+        back: "ひじを背中側（画面の奥）へ向けて曲げる向きです。",
       };
       els.rulesetLabel.textContent = state.ruleset;
       els.facingLabel.textContent = state.facing === "palm" ? "手のひら（palm）" : state.facing === "back" ? "手の甲（back）" : "側面（edge）";
       els.upperFacingLabel.textContent = ufLabels[state.upperFacing] || state.upperFacing;
+      els.upperFacingHint.textContent = ufHints[state.upperFacing] || "";
       els.sideLabel.textContent = state.side === "right" ? "右腕（画面左側）" : "左腕（画面右側）";
+
+      // Draw purple indicator near elbow showing which way the inner elbow faces
+      const midX = (sx + ex) * 0.5;
+      const midY = (sy + ey) * 0.5;
+      if (state.upperFacing === "any") {
+        els.bendDirGroup.setAttribute("opacity", "0");
+      } else {
+        els.bendDirGroup.setAttribute("opacity", "0.95");
+        if (state.upperFacing === "front" || state.upperFacing === "back") {
+          els.bendDirArrow.setAttribute("opacity", "0");
+          els.bendDirDot.setAttribute("opacity", "1");
+          els.bendDirDot.setAttribute("cx", midX);
+          els.bendDirDot.setAttribute("cy", midY);
+          els.bendDirDot.setAttribute("fill", state.upperFacing === "front" ? "#c084fc" : "#475569");
+          els.bendDirText.setAttribute("x", midX);
+          els.bendDirText.setAttribute("y", midY - 12);
+          els.bendDirText.textContent = state.upperFacing === "front" ? "●手前へ曲がる" : "×奥へ曲がる";
+        } else {
+          els.bendDirDot.setAttribute("opacity", "0");
+          els.bendDirArrow.setAttribute("opacity", "1");
+          // Upper-arm 2D unit direction (uv.dx, uv.dy) / UPPER_LEN.
+          // External rotation ("outer") is 90 deg toward outward/up.
+          const ux = uv.dx / UPPER_LEN;
+          const uy = uv.dy / UPPER_LEN;
+          const outSign = state.side === "right" ? -1 : 1;
+          // In SVG (+X right, +Y down): u_out = outSign * dx, u_up = -dy.
+          // External vector in (u_out, u_up) is (-u_up, u_out) = (dy, outSign * dx) ->
+          // back to SVG: (outSign * dy, -outSign * dx) = (outSign * uy, -outSign * ux)?
+          // Check arm straight down (ux=0, uy=1), right arm (outSign=-1):
+          //   we want outer = viewer-left (-X) -> (-1, 0) -> (outSign * uy, -outSign * ux) = (-1, 0)!
+          // Check arm horizontal outward (ux=-1, uy=0), right arm (outSign=-1):
+          //   we want outer = up (-Y) -> (0, -1) -> (outSign * uy, -outSign * ux) = (0, -1)!
+          const dirSign = state.upperFacing === "outer" ? 1 : -1;
+          const ax = dirSign * outSign * uy;
+          const ay = dirSign * (-outSign * ux);
+          const tx = midX + ax * 28;
+          const ty = midY + ay * 28;
+          els.bendDirArrow.setAttribute("x1", midX);
+          els.bendDirArrow.setAttribute("y1", midY);
+          els.bendDirArrow.setAttribute("x2", tx);
+          els.bendDirArrow.setAttribute("y2", ty);
+          els.bendDirText.setAttribute("x", tx + ax * 10);
+          els.bendDirText.setAttribute("y", ty + ay * 10 + 4);
+          els.bendDirText.textContent = "曲がる向き";
+        }
+      }
     }
 
     function bindSeg(containerId, key) {
