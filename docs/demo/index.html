@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AnatomyGuard 2D 腕ポーズチェッカー（ブラウザデモ）</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --ok: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --ng: #ef4444;
+      --ng-bg: rgba(239, 68, 68, 0.16);
+      --accent: #38bdf8;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 1.35rem;
+      margin: 0;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 4px 0 0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 16px;
+    }
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .canvas-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    svg#stage {
+      width: 100%;
+      max-width: 560px;
+      height: auto;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      touch-action: none;
+      user-select: none;
+    }
+    .hint {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 8px;
+      text-align: center;
+    }
+    .status-banner {
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      border: 1px solid transparent;
+    }
+    .status-banner.ok {
+      background: var(--ok-bg);
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+    .status-banner.ng {
+      background: var(--ng-bg);
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+    .status-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .status-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .control-group {
+      margin-bottom: 14px;
+    }
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .control-group strong {
+      color: var(--text);
+    }
+    .seg {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: 6px;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.85rem;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover { border-color: var(--accent); }
+    button.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent);
+      color: #e0f2fe;
+      font-weight: 600;
+    }
+    button.fix-btn {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--warn);
+      color: #fef3c7;
+      font-weight: 600;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .presets button {
+      font-size: 0.78rem;
+      padding: 5px 8px;
+    }
+    .meta-box {
+      font-size: 0.82rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+    code {
+      background: #0b1220;
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #bae6fd;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>AnatomyGuard 2D 腕ポーズチェッカー</h1>
+        <p class="subtitle">肘・手首の丸をドラッグすると「人間の体で可能な姿勢か」をリアルタイム判定します（インストール不要・完全オフライン動作）</p>
+      </div>
+      <a href="../../README.ja.md" style="color: var(--accent); font-size: 0.88rem; text-decoration: none;">← README.ja.md に戻る</a>
+    </header>
+
+    <div class="grid">
+      <div class="card canvas-box">
+        <svg id="stage" viewBox="-220 -220 440 440">
+          <!-- Torso reference -->
+          <rect x="-46" y="-58" width="92" height="170" rx="22" fill="#1e293b" stroke="#334155" stroke-width="2" />
+          <circle cx="0" cy="-98" r="28" fill="#1e293b" stroke="#334155" stroke-width="2" />
+          <text x="0" y="-94" text-anchor="middle" fill="#64748b" font-size="11">正面</text>
+
+          <!-- Ghost suggested forearm when NG -->
+          <line id="ghostForearm" x1="0" y1="0" x2="0" y2="0" stroke="#f59e0b" stroke-width="10" stroke-linecap="round" stroke-dasharray="6 6" opacity="0" />
+
+          <!-- Allowed angle arc around elbow -->
+          <g id="allowedArcs" opacity="0.28"></g>
+
+          <!-- Upper arm & forearm -->
+          <line id="upperArmLine" x1="-46" y1="-40" x2="-136" y2="-40" stroke="#38bdf8" stroke-width="14" stroke-linecap="round" />
+          <line id="forearmLine" x1="-136" y1="-40" x2="-136" y2="50" stroke="#22c55e" stroke-width="12" stroke-linecap="round" />
+
+          <!-- Shoulder pivot -->
+          <circle id="shoulderJoint" cx="-46" cy="-40" r="8" fill="#94a3b8" />
+
+          <!-- Draggable handles -->
+          <g id="elbowHandle" style="cursor: grab;">
+            <circle cx="-136" cy="-40" r="14" fill="#0f172a" stroke="#38bdf8" stroke-width="3" />
+            <text x="-136" y="-36" text-anchor="middle" fill="#e0f2fe" font-size="10" pointer-events="none">肘</text>
+          </g>
+          <g id="wristHandle" style="cursor: grab;">
+            <circle id="wristCircle" cx="-136" cy="50" r="15" fill="#0f172a" stroke="#22c55e" stroke-width="3" />
+            <text id="wristLabel" x="-136" y="54" text-anchor="middle" fill="#dcfce7" font-size="10" pointer-events="none">掌</text>
+          </g>
+        </svg>
+        <p class="hint">水色の「肘」または先端の「手（掌/甲/側）」をドラッグして動かせます。オレンジの点線は近い自然な位置の候補です。</p>
+
+        <div class="presets">
+          <button type="button" data-preset="natural_wave">自然な手振り</button>
+          <button type="button" data-preset="tpose_palm_down">真横＋前腕下げ（掌正面・NG例）</button>
+          <button type="button" data-preset="tpose_back_down">真横＋前腕下げ（甲正面・OK例）</button>
+          <button type="button" data-preset="overhead">バンザイ</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div id="statusBanner" class="status-banner ok">
+          <div class="status-title">
+            <span id="statusText">OK：自然な姿勢です</span>
+            <button type="button" id="fixBtn" class="fix-btn" style="display:none;">近い角度へ補正</button>
+          </div>
+          <div id="statusSub" class="status-sub"></div>
+        </div>
+
+        <div class="control-group">
+          <label><span>ルール基準</span><strong id="rulesetLabel">anime_stylized</strong></label>
+          <div class="seg" id="rulesetSeg">
+            <button type="button" data-val="human_standard">人間標準</button>
+            <button type="button" data-val="anime_stylized" class="active">アニメ調（ゆるめ）</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label><span>カメラから見た手の向き</span><strong id="facingLabel">手のひら（palm）</strong></label>
+          <div class="seg" id="facingSeg">
+            <button type="button" data-val="palm" class="active">手のひら</button>
+            <button type="button" data-val="back">手の甲</button>
+            <button type="button" data-val="edge">側面</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label><span>左右の腕</span><strong id="sideLabel">右腕（画面左側）</strong></label>
+          <div class="seg" id="sideSeg">
+            <button type="button" data-val="right" class="active">右腕</button>
+            <button type="button" data-val="left">左腕</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label><span>上腕の角度（0°=真下 / 90°=真横）</span><strong id="upperVal">90°</strong></label>
+          <input type="range" id="upperSlider" min="-180" max="179" step="1" value="90" />
+        </div>
+
+        <div class="control-group">
+          <label><span>前腕の角度（0°=真下 / 90°=真横）</span><strong id="forearmVal">0°</strong></label>
+          <input type="range" id="forearmSlider" min="-180" max="179" step="1" value="0" />
+        </div>
+
+        <div class="control-group">
+          <label>
+            <span>2D奥行き制限（前後の振り上限）</span>
+            <strong id="oopLimitVal">制限なし</strong>
+          </label>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" id="oopToggle" />
+            <input type="range" id="oopSlider" min="0" max="90" step="5" value="20" disabled />
+          </div>
+        </div>
+
+        <div class="meta-box">
+          <div>必要な前後の振り: <code id="oopNeed">-</code></div>
+          <div style="margin-top:4px;">この上腕角度で許可される前腕範囲:<br /><code id="allowedRangesText">-</code></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./luts.js"></script>
+  <script>
+    const UPPER_LEN = 90;
+    const FORE_LEN = 86;
+
+    const state = {
+      ruleset: "anime_stylized",
+      facing: "palm",
+      side: "right",
+      upperDeg: 90,
+      forearmDeg: 45,
+      useOopLimit: false,
+      maxOopDeg: 20,
+    };
+
+    function normalizeDeg(deg) {
+      let x = (((deg + 180) % 360) + 360) % 360 - 180;
+      return x === -180 ? -180 : Math.round(x);
+    }
+
+    function toBinKey(deg, step) {
+      const clamped = Math.max(-180, Math.min(180 - step, normalizeDeg(deg)));
+      const bin = Math.floor(clamped / step) * step;
+      return String(bin === 0 ? 0 : bin);
+    }
+
+    function getLut() {
+      return window.ANATOMY_GUARD_LUTS[state.ruleset];
+    }
+
+    function getMinOutOfPlane(lut, upperDeg, forearmDeg, facing) {
+      const step = lut.bin_size_deg;
+      const uKey = toBinKey(upperDeg, step);
+      const fKey = toBinKey(forearmDeg, step);
+      const val = lut.min_out_of_plane_deg?.[facing]?.[uKey]?.[fKey];
+      return typeof val === "number" ? val : null;
+    }
+
+    function isAllowed(lut, upperDeg, forearmDeg, facing) {
+      const step = lut.bin_size_deg;
+      const uKey = toBinKey(upperDeg, step);
+      const ranges = lut.allowed_forearm_ranges?.[facing]?.[uKey];
+      if (!ranges || ranges.length === 0) return false;
+      const normF = normalizeDeg(forearmDeg);
+      const inRange = ranges.some(([lo, hi]) => normF >= lo && normF <= hi);
+      if (!inRange) return false;
+      if (state.useOopLimit) {
+        const oop = getMinOutOfPlane(lut, upperDeg, normF, facing);
+        if (oop === null || oop > state.maxOopDeg) return false;
+      }
+      return true;
+    }
+
+    function clampForearm(lut, upperDeg, forearmDeg, facing) {
+      const step = lut.bin_size_deg;
+      const uKey = toBinKey(upperDeg, step);
+      const normF = normalizeDeg(forearmDeg);
+      if (!state.useOopLimit) {
+        const ranges = lut.allowed_forearm_ranges?.[facing]?.[uKey] || [];
+        let best = null;
+        let bestDist = Infinity;
+        for (const [lo, hi] of ranges) {
+          const cand = normF < lo ? lo : normF > hi ? hi : normF;
+          const d = Math.abs(normalizeDeg(cand - normF));
+          if (d < bestDist) {
+            bestDist = d;
+            best = cand;
+          }
+        }
+        return best;
+      }
+      const binMap = lut.min_out_of_plane_deg?.[facing]?.[uKey] || {};
+      let best = null;
+      let bestDist = Infinity;
+      for (const [fKey, oop] of Object.entries(binMap)) {
+        if (oop > state.maxOopDeg) continue;
+        const lo = Number(fKey);
+        const hi = lo + step;
+        const cand = normF < lo ? lo : normF > hi ? hi : normF;
+        const d = Math.abs(normalizeDeg(cand - normF));
+        if (d < bestDist) {
+          bestDist = d;
+          best = cand;
+        }
+      }
+      return best;
+    }
+
+    function degToVec(deg, len) {
+      const rad = (deg * Math.PI) / 180;
+      const outSign = state.side === "right" ? -1 : 1;
+      return {
+        dx: Math.sin(rad) * len * outSign,
+        dy: Math.cos(rad) * len,
+      };
+    }
+
+    function vecToDeg(dx, dy) {
+      const uOut = state.side === "right" ? -dx : dx;
+      const deg = (Math.atan2(uOut, dy) * 180) / Math.PI;
+      return normalizeDeg(deg);
+    }
+
+    const els = {
+      stage: document.getElementById("stage"),
+      shoulderJoint: document.getElementById("shoulderJoint"),
+      upperArmLine: document.getElementById("upperArmLine"),
+      forearmLine: document.getElementById("forearmLine"),
+      ghostForearm: document.getElementById("ghostForearm"),
+      elbowHandle: document.getElementById("elbowHandle"),
+      wristHandle: document.getElementById("wristHandle"),
+      wristCircle: document.getElementById("wristCircle"),
+      wristLabel: document.getElementById("wristLabel"),
+      statusBanner: document.getElementById("statusBanner"),
+      statusText: document.getElementById("statusText"),
+      statusSub: document.getElementById("statusSub"),
+      fixBtn: document.getElementById("fixBtn"),
+      upperSlider: document.getElementById("upperSlider"),
+      forearmSlider: document.getElementById("forearmSlider"),
+      upperVal: document.getElementById("upperVal"),
+      forearmVal: document.getElementById("forearmVal"),
+      oopToggle: document.getElementById("oopToggle"),
+      oopSlider: document.getElementById("oopSlider"),
+      oopLimitVal: document.getElementById("oopLimitVal"),
+      oopNeed: document.getElementById("oopNeed"),
+      allowedRangesText: document.getElementById("allowedRangesText"),
+      rulesetLabel: document.getElementById("rulesetLabel"),
+      facingLabel: document.getElementById("facingLabel"),
+      sideLabel: document.getElementById("sideLabel"),
+    };
+
+    let lastSuggested = null;
+
+    function render() {
+      const lut = getLut();
+      const sx = state.side === "right" ? -46 : 46;
+      const sy = -40;
+      const uv = degToVec(state.upperDeg, UPPER_LEN);
+      const ex = sx + uv.dx;
+      const ey = sy + uv.dy;
+      const fv = degToVec(state.forearmDeg, FORE_LEN);
+      const wx = ex + fv.dx;
+      const wy = ey + fv.dy;
+
+      els.shoulderJoint.setAttribute("cx", sx);
+      els.shoulderJoint.setAttribute("cy", sy);
+
+      els.upperArmLine.setAttribute("x1", sx);
+      els.upperArmLine.setAttribute("y1", sy);
+      els.upperArmLine.setAttribute("x2", ex);
+      els.upperArmLine.setAttribute("y2", ey);
+
+      els.forearmLine.setAttribute("x1", ex);
+      els.forearmLine.setAttribute("y1", ey);
+      els.forearmLine.setAttribute("x2", wx);
+      els.forearmLine.setAttribute("y2", wy);
+
+      els.elbowHandle.querySelector("circle").setAttribute("cx", ex);
+      els.elbowHandle.querySelector("circle").setAttribute("cy", ey);
+      els.elbowHandle.querySelector("text").setAttribute("x", ex);
+      els.elbowHandle.querySelector("text").setAttribute("y", ey + 4);
+
+      els.wristCircle.setAttribute("cx", wx);
+      els.wristCircle.setAttribute("cy", wy);
+      els.wristLabel.setAttribute("x", wx);
+      els.wristLabel.setAttribute("y", wy + 4);
+      els.wristLabel.textContent = state.facing === "palm" ? "掌" : state.facing === "back" ? "甲" : "側";
+
+      const ok = isAllowed(lut, state.upperDeg, state.forearmDeg, state.facing);
+      const oop = getMinOutOfPlane(lut, state.upperDeg, state.forearmDeg, state.facing);
+
+      els.forearmLine.setAttribute("stroke", ok ? "#22c55e" : "#ef4444");
+      els.wristCircle.setAttribute("stroke", ok ? "#22c55e" : "#ef4444");
+
+      els.statusBanner.className = "status-banner " + (ok ? "ok" : "ng");
+      if (ok) {
+        els.statusText.textContent = "OK：自然な姿勢です";
+        els.statusSub.textContent = oop !== null && oop > 0.5
+          ? `この姿勢をとるには上腕を前後に最低 ${oop.toFixed(1)}° 振る必要があります。`
+          : "体の真横（正面平面）のまま無理なくとれる姿勢です。";
+        els.fixBtn.style.display = "none";
+        els.ghostForearm.setAttribute("opacity", "0");
+        lastSuggested = null;
+      } else {
+        lastSuggested = clampForearm(lut, state.upperDeg, state.forearmDeg, state.facing);
+        els.statusText.textContent = "NG：人間の体では無理な角度です";
+        els.statusSub.textContent = lastSuggested !== null
+          ? `近い許可角度: ${lastSuggested}°`
+          : "この上腕角度＋奥行き制限では許可される前腕角度がありません。";
+        els.fixBtn.style.display = lastSuggested !== null ? "inline-block" : "none";
+        if (lastSuggested !== null) {
+          const gv = degToVec(lastSuggested, FORE_LEN);
+          els.ghostForearm.setAttribute("x1", ex);
+          els.ghostForearm.setAttribute("y1", ey);
+          els.ghostForearm.setAttribute("x2", ex + gv.dx);
+          els.ghostForearm.setAttribute("y2", ey + gv.dy);
+          els.ghostForearm.setAttribute("opacity", "0.85");
+        } else {
+          els.ghostForearm.setAttribute("opacity", "0");
+        }
+      }
+
+      els.upperSlider.value = state.upperDeg;
+      els.forearmSlider.value = state.forearmDeg;
+      els.upperVal.textContent = `${state.upperDeg}°`;
+      els.forearmVal.textContent = `${state.forearmDeg}°`;
+      els.oopLimitVal.textContent = state.useOopLimit ? `${state.maxOopDeg}° 以下` : "制限なし";
+      els.oopNeed.textContent = oop !== null ? `${oop.toFixed(1)}°` : "到達不可";
+
+      const uKey = toBinKey(state.upperDeg, lut.bin_size_deg);
+      const ranges = lut.allowed_forearm_ranges?.[state.facing]?.[uKey] || [];
+      els.allowedRangesText.textContent = ranges.length
+        ? ranges.map(([a, b]) => `[${a}°, ${b}°]`).join(", ")
+        : "なし";
+
+      els.rulesetLabel.textContent = state.ruleset;
+      els.facingLabel.textContent = state.facing === "palm" ? "手のひら（palm）" : state.facing === "back" ? "手の甲（back）" : "側面（edge）";
+      els.sideLabel.textContent = state.side === "right" ? "右腕（画面左側）" : "左腕（画面右側）";
+    }
+
+    function bindSeg(containerId, key) {
+      const container = document.getElementById(containerId);
+      container.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state[key] = btn.dataset.val;
+          container.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+          render();
+        });
+      });
+    }
+
+    bindSeg("rulesetSeg", "ruleset");
+    bindSeg("facingSeg", "facing");
+    bindSeg("sideSeg", "side");
+
+    els.upperSlider.addEventListener("input", (e) => {
+      state.upperDeg = Number(e.target.value);
+      render();
+    });
+    els.forearmSlider.addEventListener("input", (e) => {
+      state.forearmDeg = Number(e.target.value);
+      render();
+    });
+    els.oopToggle.addEventListener("change", (e) => {
+      state.useOopLimit = e.target.checked;
+      els.oopSlider.disabled = !state.useOopLimit;
+      render();
+    });
+    els.oopSlider.addEventListener("input", (e) => {
+      state.maxOopDeg = Number(e.target.value);
+      render();
+    });
+    els.fixBtn.addEventListener("click", () => {
+      if (lastSuggested !== null) {
+        state.forearmDeg = lastSuggested;
+        render();
+      }
+    });
+
+    const PRESETS = {
+      natural_wave: { upperDeg: 55, forearmDeg: 145, facing: "palm" },
+      tpose_palm_down: { upperDeg: 90, forearmDeg: 0, facing: "palm" },
+      tpose_back_down: { upperDeg: 90, forearmDeg: 0, facing: "back" },
+      overhead: { upperDeg: 170, forearmDeg: 175, facing: "palm" },
+    };
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = PRESETS[btn.dataset.preset];
+        state.upperDeg = p.upperDeg;
+        state.forearmDeg = p.forearmDeg;
+        state.facing = p.facing;
+        document.querySelectorAll("#facingSeg button").forEach((b) => b.classList.toggle("active", b.dataset.val === p.facing));
+        render();
+      });
+    });
+
+    // Pointer dragging on SVG
+    let dragMode = null;
+    function clientToSvg(evt) {
+      const pt = els.stage.createSVGPoint();
+      pt.x = evt.clientX;
+      pt.y = evt.clientY;
+      return pt.matrixTransform(els.stage.getScreenCTM().inverse());
+    }
+    els.elbowHandle.addEventListener("pointerdown", (e) => {
+      dragMode = "elbow";
+      els.stage.setPointerCapture(e.pointerId);
+    });
+    els.wristHandle.addEventListener("pointerdown", (e) => {
+      dragMode = "wrist";
+      els.stage.setPointerCapture(e.pointerId);
+    });
+    els.stage.addEventListener("pointermove", (e) => {
+      if (!dragMode) return;
+      const p = clientToSvg(e);
+      const sx = state.side === "right" ? -46 : 46;
+      const sy = -40;
+      if (dragMode === "elbow") {
+        state.upperDeg = vecToDeg(p.x - sx, p.y - sy);
+      } else {
+        const uv = degToVec(state.upperDeg, UPPER_LEN);
+        state.forearmDeg = vecToDeg(p.x - (sx + uv.dx), p.y - (sy + uv.dy));
+      }
+      render();
+    });
+    els.stage.addEventListener("pointerup", () => { dragMode = null; });
+    els.stage.addEventListener("pointercancel", () => { dragMode = null; });
+
+    render();
+  </script>
+</body>
+</html>
