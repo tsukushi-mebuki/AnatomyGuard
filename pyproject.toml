@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "anatomy-guard"
-version = "0.2.1"
+version = "0.2.2"
 description = "Tool-agnostic anatomical ROM specification and pure-logic pose validation engine for AI, rigging, and 2D/3D avatars."
 readme = "README.md"
 license = { text = "Apache-2.0" }
