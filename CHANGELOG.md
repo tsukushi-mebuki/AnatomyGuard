@@ -3,7 +3,7 @@
 All notable changes to AnatomyGuard will be documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.2.3] - 2026-12-27
 
 ### Fixed
 - **Aligned 2D arm LUT sampling grid (`lut_exporter.py`)**: Always includes axis range endpoints, key anchor angles (`0°`, `±90°`, `±180°`), step multiples, and conditional `axial_rotation` bounds (e.g., `-75°` at `90°` abduction). Tightened default steps (`flex=5°`, `abd=5°`, `rot=5°`, `elbow=5°`, `pron=15°`), increasing `human_standard` valid cells to `palm=1025 / back=1078 / edge=1137` (zero cells lost).
