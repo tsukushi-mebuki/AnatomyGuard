@@ -3,6 +3,16 @@
 All notable changes to AnatomyGuard will be documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] - 2026-12-27
+
+### Fixed
+- **Official Verbatim Apache License 2.0 (`LICENSE`)**: Replaced shortened license file with the complete Apache 2.0 text including the official `APPENDIX`, fixing GitHub's license detection (`NOASSERTION` -> `Apache-2.0`).
+- **Clinical Calibration of Shoulder Internal Rotation (`upper_limb.yaml`)**: Relaxed `shoulder_impingement_internal_rotation` at `90°` abduction from `-55°` to `-75°` to align with AAOS / Norkin-White (`70°`) and JOA (`70°–80°`) 2nd-position clinical norms while preserving `raised_elbow_palm_orientation_dislocation` detection.
+
+### Added
+- **Built-in `anime_stylized` Preset (`spec/rules/presets/anime_stylized.yaml`)**: Relaxed stylized profile extending `human_standard` (allowing `-90°` shoulder internal rotation at `90°` abduction so bent forearms can hang straight down vertically) while still blocking dislocated palm contradictions.
+- **2D Arm Pose Lookup Table Exporter (`anatomy-guard export-lut`)**: Added `src/anatomy_guard/adapters/lut_exporter.py`, `compute_upper_limb_frame()` (with palm normal/thumb direction), and [docs/lut.md](docs/lut.md) to export compact browser-ready JSON lookup tables (`upper_arm_angle × forearm_angle × palm/back/edge`) with zero runtime dependencies.
+
 ## [0.2.0] - 2026-12-27
 
 ### Added

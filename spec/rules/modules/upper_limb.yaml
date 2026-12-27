@@ -273,15 +273,17 @@ constraints:
       axis: "axial_rotation"
     breakpoints:
       - { driver_value: 0.0,   min: -85.0, max: 70.0 }
-      - { driver_value: 90.0,  min: -55.0, max: 95.0 }
-      - { driver_value: 135.0, min: -25.0, max: 95.0 }
+      - { driver_value: 90.0,  min: -75.0, max: 95.0 }
+      - { driver_value: 135.0, min: -30.0, max: 95.0 }
       - { driver_value: 180.0, min: -10.0, max: 85.0 }
     references: ["JOA-2022", "AB-2015"]
-    description: "Shoulder abduction modulates axial rotation: tighter external rotation at 0 deg, and sharp internal-rotation restriction above 90 deg."
+    description: "Shoulder abduction modulates axial rotation: tighter external rotation at 0 deg, ~70-80 deg internal rotation at 90 deg, and sharp restriction above 90 deg."
     rationale: >
       At 0 deg abduction (arm at side), clinical external rotation is limited (~60-70 deg).
-      As the humerus abducts to 90 deg, external rotation opens to ~90-95 deg while deep
-      internal rotation becomes blocked by greater tubercle-acromion impingement.
+      At 90 deg abduction (2nd position), clinical internal rotation reaches ~70-80 deg
+      (AAOS / Norkin-White 70 deg; JOA 70-80 deg) while external rotation opens to ~90-95 deg.
+      Above 90 deg abduction, deep internal rotation becomes blocked by greater tubercle-acromion
+      impingement.
 
   - id: "shoulder_extension_limits_rotation"
     type: "conditional_limit"

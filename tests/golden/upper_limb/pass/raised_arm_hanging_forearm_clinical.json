@@ -1,0 +1,21 @@
+{
+  "name": "raised_arm_hanging_forearm_clinical",
+  "description": "Abducted arm at 90 deg with 70 deg internal shoulder rotation (clinical AAOS/Norkin-White 2nd-position ROM) passes human_standard.",
+  "ruleset": "human_standard",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "raised_arm_hanging_forearm_clinical",
+    "units": "deg",
+    "joints": {
+      "right_scapula": { "upward_rotation": 30.0 },
+      "right_shoulder": { "abduction": 90.0, "axial_rotation": -70.0 },
+      "right_elbow": { "flexion": 90.0 },
+      "right_forearm": { "pronation": 0.0 }
+    }
+  },
+  "expected": {
+    "status": "pass",
+    "passed": true,
+    "expected_rule_ids": []
+  }
+}

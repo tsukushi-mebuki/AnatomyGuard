@@ -114,6 +114,31 @@ def _cmd_mcp(args: argparse.Namespace) -> int:
     return run_stdio_server(rules_dir=args.rules_dir)
 
 
+def _cmd_export_lut(args: argparse.Namespace) -> int:
+    from anatomy_guard.adapters.lut_exporter import export_2d_arm_lut
+
+    ruleset = load_ruleset(args.ruleset)
+    lut = export_2d_arm_lut(
+        ruleset,
+        bin_size_deg=args.bin_size,
+        palm_threshold=args.palm_threshold,
+        min_projected_len=args.min_projected_len,
+        strict=args.strict,
+        include_collision=not args.no_collision,
+    )
+    payload = json.dumps(lut, indent=None if args.compact else 2, ensure_ascii=False)
+    if args.output is not None:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(payload + "\n", encoding="utf-8")
+        print(
+            f"[OK] Exported 2D arm LUT ({ruleset.id}, bin={args.bin_size} deg, "
+            f"cells={lut['stats']['valid_cells']}) -> {args.output}"
+        )
+    else:
+        print(payload)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="anatomy-guard",
@@ -167,6 +192,58 @@ def build_parser() -> argparse.ArgumentParser:
         help="Optional sandboxed directory of custom YAML rulesets (disabled by default).",
     )
     p_mcp.set_defaults(func=_cmd_mcp)
+
+    p_lut = sub.add_parser(
+        "export-lut",
+        help="Export a browser-ready 2D arm posture x palm/back lookup table (JSON).",
+    )
+    p_lut.add_argument(
+        "-r",
+        "--ruleset",
+        default="human_standard",
+        help="Built-in ruleset/preset name (e.g., human_standard, anime_stylized) or YAML path.",
+    )
+    p_lut.add_argument(
+        "-o",
+        "--output",
+        type=Path,
+        default=None,
+        help="Write JSON output to this file path (prints to stdout when omitted).",
+    )
+    p_lut.add_argument(
+        "--bin-size",
+        type=int,
+        default=10,
+        help="Angular bin width in degrees (divisor of 180, default: 10).",
+    )
+    p_lut.add_argument(
+        "--palm-threshold",
+        type=float,
+        default=0.5,
+        help="Minimum |palm.x| component to classify as 'palm' or 'back' (default: 0.5).",
+    )
+    p_lut.add_argument(
+        "--min-projected-len",
+        type=float,
+        default=0.25,
+        help="Minimum 2D segment projection ratio to ignore foreshortened poses (default: 0.25).",
+    )
+    p_lut.add_argument(
+        "--strict",
+        action="store_true",
+        help="Use comfort limits instead of hard anatomical limits.",
+    )
+    p_lut.add_argument(
+        "--no-collision",
+        action="store_true",
+        help="Disable upper-limb torso/head capsule self-collision filtering.",
+    )
+    p_lut.add_argument(
+        "--compact",
+        action="store_true",
+        help="Emit minified JSON without indentation.",
+    )
+    p_lut.set_defaults(func=_cmd_export_lut)
 
     return parser
 

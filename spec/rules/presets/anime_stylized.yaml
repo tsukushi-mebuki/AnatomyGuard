@@ -1,0 +1,60 @@
+schema_version: "0.1.0"
+id: "anime_stylized"
+name: "Anime & VTuber Stylized Anatomical Profile"
+description: >
+  Stylized profile extending `human_standard` with relaxed clinical tolerances
+  suitable for 2D anime illustrations, VTuber/Live2D rigs, and expressive poses
+  (e.g., allowing full -90 deg shoulder internal rotation at 90 deg abduction so
+  the forearm hangs straight down vertically, plus slightly looser elbow/wrist
+  and finger ranges) while still blocking true dislocated palm contradictions.
+units: "deg"
+
+extends: "../human_standard.yaml"
+
+overrides:
+  joints:
+    shoulder:
+      axes:
+        axial_rotation:
+          hard_min: -95.0
+          hard_max: 100.0
+          comfort_min: -85.0
+          comfort_max: 90.0
+    elbow:
+      axes:
+        flexion:
+          hard_min: -15.0
+          hard_max: 150.0
+          comfort_min: -5.0
+          comfort_max: 140.0
+    forearm:
+      axes:
+        pronation:
+          hard_min: -95.0
+          hard_max: 95.0
+          comfort_min: -85.0
+          comfort_max: 85.0
+    wrist:
+      axes:
+        flexion:
+          hard_min: -85.0
+          hard_max: 95.0
+          comfort_min: -75.0
+          comfort_max: 85.0
+  constraints:
+    shoulder_impingement_internal_rotation:
+      breakpoints:
+        - { driver_value: 0.0,   min: -90.0, max: 80.0 }
+        - { driver_value: 90.0,  min: -90.0, max: 100.0 }
+        - { driver_value: 135.0, min: -45.0, max: 100.0 }
+        - { driver_value: 180.0, min: -20.0, max: 90.0 }
+    raised_elbow_palm_orientation_dislocation:
+      min: -135.0
+      max: 125.0
+    elbow_extension_modulates_forearm_rotation:
+      breakpoints:
+        - { driver_value: -15.0, min: -80.0, max: 95.0 }
+        - { driver_value: 0.0,   min: -82.0, max: 95.0 }
+        - { driver_value: 45.0,  min: -90.0, max: 95.0 }
+        - { driver_value: 90.0,  min: -95.0, max: 95.0 }
+        - { driver_value: 150.0, min: -90.0, max: 92.0 }

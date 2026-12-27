@@ -38,6 +38,8 @@ def resolve_ruleset_path(path_or_name: str | Path) -> Path:
     candidates = [
         spec_rules / f"{path_or_name}.yaml",
         spec_rules / f"{path_or_name}.yml",
+        spec_rules / "presets" / f"{path_or_name}.yaml",
+        spec_rules / "presets" / f"{path_or_name}.yml",
         spec_rules / "modules" / f"{path_or_name}.yaml",
         spec_rules / "modules" / f"{path_or_name}.yml",
     ]

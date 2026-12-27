@@ -27,7 +27,7 @@ This dossier compiles primary clinical, biomechanical, and computer-graphics ref
 * **Shoulder Abduction / Adduction**: Abduction `0–180°`, Horizontal Flexion (adduction across chest) `0–135°`, Horizontal Extension `0–30°`.
 * **Shoulder External / Internal Rotation**:
   * Arm at side (`0°` abduction): External `0–60°`, Internal `0–80°`.
-  * Arm abducted (`90°` abduction): External increases up to `~90°`, while internal rotation becomes restricted by subacromial clearance and posterior capsule tension.
+  * Arm abducted (`90°` abduction, 2nd position): External increases up to `~90°`; clinical internal rotation is `70°` (AAOS / Norkin & White) to `70–80°` (JOA / Japanese PT standards). AnatomyGuard's `human_standard` uses `-75°` at `90°` abduction, while the `anime_stylized` preset relaxes this to `-90°` so straight-down dangling forearms are allowed.
 
 ### Elbow & Forearm
 * **Elbow**: Flexion `0–145°`, Extension `0–5°` (hyperextension beyond `~10°` is pathological/dislocated).

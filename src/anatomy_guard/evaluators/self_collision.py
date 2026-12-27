@@ -113,7 +113,7 @@ def segment_to_segment_distance(p1: Vec3, q1: Vec3, p2: Vec3, q2: Vec3) -> float
     return _norm(_sub(c1, c2))
 
 
-def compute_upper_limb_fk(
+def compute_upper_limb_frame(
     *,
     side_sign: float,
     shoulder_origin: Vec3,
@@ -124,8 +124,15 @@ def compute_upper_limb_fk(
     shoulder_horizontal_adduction: float,
     shoulder_axial_rotation: float,
     elbow_flexion: float,
-) -> tuple[Vec3, Vec3, Vec3]:
-    """Compute (shoulder_pos, elbow_pos, wrist_pos) in thorax coordinates via spherical FK."""
+    forearm_pronation: float = 0.0,
+) -> tuple[Vec3, Vec3, Vec3, Vec3, Vec3]:
+    """Compute (shoulder_pos, elbow_pos, wrist_pos, palm_normal, thumb_dir) in thorax coords.
+
+    Right-handed thorax frame:
+    - +X: Anterior (forward, toward a front-facing camera)
+    - +Y: Superior (up)
+    - +Z: Lateral right (mirrored across Z when `side_sign == -1.0`)
+    """
     p_shoulder: Vec3 = (
         shoulder_origin[0],
         shoulder_origin[1],
@@ -134,6 +141,8 @@ def compute_upper_limb_fk(
 
     down: Vec3 = (0.0, -1.0, 0.0)
     fwd: Vec3 = (1.0, 0.0, 0.0)
+    # Neutral pose: thumb points forward (+X), right palm faces medially (-Z), left palm (+Z).
+    palm: Vec3 = (0.0, 0.0, -side_sign)
 
     # 1. Spherical elevation combining flexion (+X) and abduction (+Z * side_sign)
     #    without double-rotating overhead when both angles are specified.
@@ -147,27 +156,66 @@ def compute_upper_limb_fk(
         if _norm(rot_axis) > 1e-12:
             down = _rodrigues(down, rot_axis, elev)
             fwd = _rodrigues(fwd, rot_axis, elev)
+            palm = _rodrigues(palm, rot_axis, elev)
 
     # 2. Horizontal adduction sweeps the arm across the chest around +Y
     if abs(shoulder_horizontal_adduction) > 1e-12:
         h_rad = math.radians(shoulder_horizontal_adduction) * side_sign
         down = _rodrigues(down, (0.0, 1.0, 0.0), h_rad)
         fwd = _rodrigues(fwd, (0.0, 1.0, 0.0), h_rad)
+        palm = _rodrigues(palm, (0.0, 1.0, 0.0), h_rad)
 
     # 3. Humeral axial rotation around the humerus bone axis (`down`)
     #    External (+) swings `fwd` laterally (+Z * side_sign); internal (-) swings medially.
     if abs(shoulder_axial_rotation) > 1e-12:
         r_rad = math.radians(shoulder_axial_rotation) * side_sign
         fwd = _rodrigues(fwd, down, r_rad)
+        palm = _rodrigues(palm, down, r_rad)
 
     p_elbow = _add(p_shoulder, _scale(down, upper_len))
 
-    # 4. Elbow flexion rotates forearm from `down` toward `fwd`
+    # 4. Elbow flexion rotates forearm from `down` toward `fwd` (palm is normal to this plane).
     eb_rad = math.radians(elbow_flexion)
-    forearm_dir = _add(_scale(down, math.cos(eb_rad)), _scale(fwd, math.sin(eb_rad)))
+    c_eb = math.cos(eb_rad)
+    s_eb = math.sin(eb_rad)
+    forearm_dir = _add(_scale(down, c_eb), _scale(fwd, s_eb))
+    thumb_dir = _add(_scale(down, -s_eb), _scale(fwd, c_eb))
     p_wrist = _add(p_elbow, _scale(forearm_dir, forearm_len))
 
-    return p_shoulder, p_elbow, p_wrist
+    # 5. Forearm pronation (+ turns right palm from medial -Z toward posterior -X).
+    if abs(forearm_pronation) > 1e-12:
+        p_rad = -side_sign * math.radians(forearm_pronation)
+        palm = _rodrigues(palm, forearm_dir, p_rad)
+        thumb_dir = _rodrigues(thumb_dir, forearm_dir, p_rad)
+
+    return p_shoulder, p_elbow, p_wrist, _normalize(palm), _normalize(thumb_dir)
+
+
+def compute_upper_limb_fk(
+    *,
+    side_sign: float,
+    shoulder_origin: Vec3,
+    upper_len: float,
+    forearm_len: float,
+    shoulder_flexion: float,
+    shoulder_abduction: float,
+    shoulder_horizontal_adduction: float,
+    shoulder_axial_rotation: float,
+    elbow_flexion: float,
+) -> tuple[Vec3, Vec3, Vec3]:
+    """Compute (shoulder_pos, elbow_pos, wrist_pos) in thorax coordinates via spherical FK."""
+    p_sh, p_el, p_wr, _, _ = compute_upper_limb_frame(
+        side_sign=side_sign,
+        shoulder_origin=shoulder_origin,
+        upper_len=upper_len,
+        forearm_len=forearm_len,
+        shoulder_flexion=shoulder_flexion,
+        shoulder_abduction=shoulder_abduction,
+        shoulder_horizontal_adduction=shoulder_horizontal_adduction,
+        shoulder_axial_rotation=shoulder_axial_rotation,
+        elbow_flexion=elbow_flexion,
+    )
+    return p_sh, p_el, p_wr
 
 
 def _check_collisions(

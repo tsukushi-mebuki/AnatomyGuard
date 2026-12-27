@@ -1,0 +1,21 @@
+{
+  "name": "anime_raised_arm_vertical_hang",
+  "description": "The anime_stylized preset allows full -90 deg shoulder internal rotation at 90 deg abduction (passing with a comfort warning rather than failing).",
+  "ruleset": "anime_stylized",
+  "pose": {
+    "schema_version": "0.1.0",
+    "pose_id": "anime_raised_arm_vertical_hang",
+    "units": "deg",
+    "joints": {
+      "right_scapula": { "upward_rotation": 30.0 },
+      "right_shoulder": { "abduction": 90.0, "axial_rotation": -90.0 },
+      "right_elbow": { "flexion": 90.0 },
+      "right_forearm": { "pronation": 0.0 }
+    }
+  },
+  "expected": {
+    "status": "warn",
+    "passed": true,
+    "expected_rule_ids": ["comfort_limit:right_shoulder.axial_rotation"]
+  }
+}

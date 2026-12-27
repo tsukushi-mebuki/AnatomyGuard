@@ -41,6 +41,10 @@ anatomy-guard check tests/golden/upper_limb/fail/raised_elbow_dislocated_palm.js
 
 # Validate all Layer 1 YAML rules against JSON Schema
 anatomy-guard validate-spec
+
+# Export a browser-ready 2D arm posture x palm/back lookup table (JSON)
+anatomy-guard export-lut -r human_standard -o arm_lut.json --compact
+anatomy-guard export-lut -r anime_stylized -o arm_lut_anime.json --compact
 ```
 
 ### Run as a Local MCP Server (for AI Agents)
@@ -104,6 +108,7 @@ AnatomyGuard/
 * [Anatomical Conventions & Coordinate Spec](docs/conventions.md)
 * [Architecture & Extension Guide](docs/architecture.md)
 * [Local MCP Server Guide](docs/mcp.md)
+* [2D Arm Pose Lookup Table (LUT) Guide](docs/lut.md)
 * [Contributing Guide](CONTRIBUTING.md)
 
 ## Running Tests

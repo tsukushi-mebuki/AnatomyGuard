@@ -42,6 +42,10 @@ anatomy-guard check tests/golden/upper_limb/fail/raised_elbow_dislocated_palm.js
 
 # Layer 1 の全YAMLルールを JSON Schema で検証
 anatomy-guard validate-spec
+
+# ブラウザ / 2Dアプリ向けの腕姿勢 × 手のひら/甲 早見表JSONを出力
+anatomy-guard export-lut -r human_standard -o arm_lut.json --compact
+anatomy-guard export-lut -r anime_stylized -o arm_lut_anime.json --compact
 ```
 
 ### ローカル MCP サーバーとして使う（AIエージェント連携）
@@ -113,6 +117,7 @@ AnatomyGuard/
 * [解剖学的規約・座標軸仕様 (English)](docs/conventions.md)
 * [アーキテクチャ・拡張ガイド (English)](docs/architecture.md)
 * [ローカル MCP サーバーガイド (English)](docs/mcp.md)
+* [2D腕姿勢・早見表（LUT）ガイド (English)](docs/lut.md)
 * [コントリビュートガイド (English)](CONTRIBUTING.md)
 * [変更履歴 (CHANGELOG)](CHANGELOG.md)
 
